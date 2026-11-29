@@ -292,8 +292,18 @@ void _writeString(BytesBuilder out, String value) {
   out.add(bytes);
 }
 
+/// Eight bytes, big-endian, written as two 32-bit words.
+///
+/// `ByteData.setUint64`/`getUint64` are not supported by dart2js. On the web
+/// build they do not fail at compile time — they throw `Unsupported operation:
+/// Uint64 accessor not supported by dart2js` when a record is sealed, which
+/// blanked the whole success/QR page in release. Writing the high and low
+/// words separately keeps the exact same wire format (cards printed by mobile
+/// builds still decode) and works on every platform.
 Uint8List _uint64(int value) {
-  final data = ByteData(8)..setUint64(0, value);
+  final data = ByteData(8)
+    ..setUint32(0, value ~/ 0x100000000)
+    ..setUint32(4, value % 0x100000000);
   return data.buffer.asUint8List();
 }
 
@@ -314,9 +324,13 @@ class _Reader {
     if (offset + 8 > bytes.length) {
       throw const FormatException('Truncated passport timestamp');
     }
-    final value = ByteData.sublistView(bytes, offset, offset + 8).getUint64(0);
+    // Two 32-bit reads rather than getUint64: dart2js has no 64-bit accessor
+    // and throws at runtime (see [_uint64]). The layout is unchanged.
+    final data = ByteData.sublistView(bytes, offset, offset + 8);
+    final high = data.getUint32(0);
+    final low = data.getUint32(4);
     offset += 8;
-    return value;
+    return high * 0x100000000 + low;
   }
 
   String string() {

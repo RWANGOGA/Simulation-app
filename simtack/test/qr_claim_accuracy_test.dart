@@ -124,6 +124,22 @@ void main() {
       expect(payload, startsWith('http'));
     });
 
+    test('any sealing failure falls back instead of blanking the page', () {
+      // This is the web regression: the codec used a 64-bit typed-data accessor
+      // that dart2js cannot run, and only FormatException was caught, so the
+      // UnsupportedError escaped initState and the whole QR page went blank.
+      // A non-String patient code raises a TypeError here — the same kind of
+      // non-format failure the screen must survive.
+      final payload = passportPayloadFor(
+        record: const {'c': 123},
+        phrase: generatePassportPhrase(),
+        patientCode: 'P-TEST1234',
+      );
+
+      expect(passportCarriesRecord(payload), isFalse);
+      expect(payload, startsWith('http'));
+    });
+
     test('the caption follows the payload, never the other way round', () {
       const offline = 'OFFLINE';
       const online = 'NEEDS INTERNET';

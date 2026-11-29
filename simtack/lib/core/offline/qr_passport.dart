@@ -165,9 +165,12 @@ String passportPayloadFor({
   final String sealed;
   try {
     sealed = sealPassport(record, phrase);
-  } on FormatException {
+  } catch (_) {
     // A record this build cannot encode must degrade to the pointer, not take
-    // the success screen down with it.
+    // the success screen down with it. Catching only FormatException was not
+    // enough: the codec called a 64-bit typed-data accessor that dart2js
+    // cannot execute, so on the web this threw UnsupportedError during
+    // initState and the whole QR page rendered blank.
     return passportPayload(patientCode);
   }
   final link = passportLink(sealed);

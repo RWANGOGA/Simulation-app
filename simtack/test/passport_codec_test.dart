@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -102,6 +103,51 @@ void main() {
       final legacyJson = Uint8List.fromList(utf8.encode(jsonEncode(original)));
 
       expect(decodePassportRecord(legacyJson), original);
+    });
+
+    test('writes the timestamp as two big-endian 32-bit words', () {
+      // The web build cannot call ByteData.setUint64/getUint64 — doing so
+      // throws at runtime and used to blank the QR page. The bytes must stay
+      // exactly the same so cards printed by mobile builds still decode.
+      const iso = '2026-10-27T09:41:00.000Z';
+      final bytes = encodePassportRecord({'c': 'AB', 't': iso});
+      final millis = DateTime.parse(iso).millisecondsSinceEpoch;
+
+      // version, flags (hasCreated), code length, 'A', 'B' — then the 8-byte
+      // timestamp, then the (empty) point count.
+      expect(bytes.sublist(0, 5), [passportRecordVersion, 0x02, 2, 0x41, 0x42]);
+      expect(bytes, hasLength(14));
+
+      final expected = ByteData(8)
+        ..setUint32(0, millis ~/ 0x100000000)
+        ..setUint32(4, millis % 0x100000000);
+      expect(bytes.sublist(5, 13), expected.buffer.asUint8List());
+      expect(decodePassportRecord(bytes)['t'], iso);
+    });
+
+    test('never uses 64-bit typed-data accessors dart2js cannot run', () {
+      // Guards the exact regression that blanked the web QR page. Comments are
+      // stripped so the explanatory note above this test does not trip it.
+      final offenders = <String>[];
+      for (final entity in Directory('lib').listSync(recursive: true)) {
+        if (entity is! File || !entity.path.endsWith('.dart')) continue;
+        for (final line in entity.readAsLinesSync()) {
+          final code = line.split('//').first;
+          if (code.contains('setUint64(') ||
+              code.contains('getUint64(') ||
+              code.contains('Uint64List')) {
+            offenders.add('${entity.path}: ${line.trim()}');
+          }
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason: 'dart2js throws "Uint64 accessor not supported" for these; '
+            'encode/decode 64-bit values as two 32-bit words instead. '
+            'Offenders: $offenders',
+      );
     });
 
     test('refuses a version it does not know', () {
