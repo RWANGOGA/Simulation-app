@@ -113,7 +113,7 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
         PassportFailure.authenticationFailed =>
           'Those six letters do not match this card. Look under the QR and '
               'try again.',
-        PassportFailure.notAPassport => _payload.contains('#/report/')
+        PassportFailure.notAPassport => _payload.contains(reportRouteMarker)
             ? 'This is a report link, not an offline passport. It needs an '
                 'internet connection: open the link in a browser and sign in.'
             : 'This is not a patient passport. Scan the QR printed on the '

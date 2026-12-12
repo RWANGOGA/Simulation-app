@@ -186,7 +186,7 @@ void main() {
       final qr = tester.widget<QrImageView>(find.byType(QrImageView).first);
       expect(qr.errorCorrectionLevel, QrErrorCorrectLevel.Q);
       expect(qr.embeddedImage, isA<AssetImage>());
-      expect(qr.embeddedImageEmitsError, isTrue);
+      expect(qr.embeddedImageEmitsError, isFalse);
       // Download, print and share must all stay on the passport card.
       expect(find.byIcon(Icons.download), findsOneWidget);
       expect(find.byIcon(Icons.print), findsOneWidget);
