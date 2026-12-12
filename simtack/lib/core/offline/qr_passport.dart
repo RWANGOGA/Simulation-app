@@ -54,6 +54,19 @@ String passportLink(String sealedPayload) =>
 /// Extracts the raw `ABP1:` envelope from either payload shape, or null when
 /// this is a plain report link / unrelated QR.
 String? passportEnvelope(String payload) {
+  payload = payload.trim();
+  // A link copied from a messaging app or browser bar can arrive
+  // percent-encoded ("ABP1%3A…"); base64url never contains '%', so decoding is
+  // safe and recovers an otherwise "unreadable" card.
+  if (payload.contains('%')) {
+    try {
+      payload = Uri.decodeFull(payload);
+    } catch (_) {
+      // Malformed escapes throw ArgumentError or FormatException depending on
+      // the SDK; either way leave it as typed and let the caller report the
+      // card as unreadable.
+    }
+  }
   if (payload.startsWith('$passportPayloadPrefix:')) return payload;
   for (final marker in const [
     passportRouteMarker,
@@ -122,10 +135,17 @@ String get reportBaseUrl {
     final url = '${base.origin}${base.path}';
     return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
   }
+  // Set at build time to test scanning from a phone, with no code change:
+  //   flutter run --dart-define=REPORT_BASE_URL=http://192.168.x.x:5000
+  const override = String.fromEnvironment('REPORT_BASE_URL');
+  if (override.isNotEmpty) {
+    return override.endsWith('/')
+        ? override.substring(0, override.length - 1)
+        : override;
+  }
   if (kDebugMode) {
-    // Debug builds on a physical device cannot resolve "localhost". To test QR
-    // scanning from a phone, temporarily swap in the dev machine's LAN IP, e.g.
-    // 'http://192.168.x.x:5000'.
+    // A physical device cannot resolve "localhost"; pass REPORT_BASE_URL above
+    // with the dev machine's LAN address to scan from a phone.
     return 'http://localhost:5000';
   }
   // Release builds on real devices: the public web deployment.

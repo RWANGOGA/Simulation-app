@@ -32,11 +32,19 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
   bool _manualMode = false;
   PassportRecord? _record;
   PassportFailure? _failure;
+  String? _lockMessage;
 
   /// True while the phrase is being checked. Key stretching runs 20 000 PBKDF2
   /// rounds on the UI thread (compute() is synchronous on the web, so an
   /// isolate would not help there); without this the button simply froze.
   bool _busy = false;
+
+  /// Wrong phrases on this card since it was loaded. After three, each further
+  /// try waits longer. This slows someone guessing at the screen; it is not a
+  /// defence against an attacker who copies the QR and guesses offline — see
+  /// docs/threat-model.md for what actually limits that.
+  int _wrongAttempts = 0;
+  DateTime? _lockedUntil;
 
   @override
   void dispose() {
@@ -47,6 +55,13 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
 
   Future<void> _open() async {
     if (_busy) return;
+    final lockedUntil = _lockedUntil;
+    if (lockedUntil != null && DateTime.now().isBefore(lockedUntil)) {
+      final wait = lockedUntil.difference(DateTime.now()).inSeconds + 1;
+      setState(() => _lockMessage = 'Too many wrong tries. Wait $wait s.');
+      return;
+    }
+    _lockMessage = null;
     final envelope = passportEnvelope(_payload);
     if (envelope == null) {
       setState(() => _failure = PassportFailure.notAPassport);
@@ -58,6 +73,17 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
     await Future<void>.delayed(Duration.zero);
     if (!mounted) return;
     final result = openPassport(envelope, _phrase.text);
+    if (result.failure == PassportFailure.authenticationFailed) {
+      _wrongAttempts++;
+      if (_wrongAttempts >= 3) {
+        // 5 s, 10 s, 15 s … capped at 60 s.
+        final seconds = ((_wrongAttempts - 2) * 5).clamp(5, 60).toInt();
+        _lockedUntil = DateTime.now().add(Duration(seconds: seconds));
+      }
+    } else if (result.isOpened) {
+      _wrongAttempts = 0;
+      _lockedUntil = null;
+    }
     setState(() {
       _busy = false;
       _record = result.isOpened ? PassportRecord.fromMap(result.record!) : null;
@@ -87,8 +113,11 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
         PassportFailure.authenticationFailed =>
           'Those six letters do not match this card. Look under the QR and '
               'try again.',
-        PassportFailure.notAPassport =>
-          'This is not a patient passport. Scan the QR printed on the card.',
+        PassportFailure.notAPassport => _payload.contains('#/report/')
+            ? 'This is a report link, not an offline passport. It needs an '
+                'internet connection: open the link in a browser and sign in.'
+            : 'This is not a patient passport. Scan the QR printed on the '
+                'card.',
       };
 
   @override
@@ -185,7 +214,8 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
               labelText: 'Unlock phrase',
               border: const OutlineInputBorder(),
               counterText: '',
-              errorText: _failure == null ? null : _message(_failure!),
+              errorText: _lockMessage ??
+                  (_failure == null ? null : _message(_failure!)),
             ),
             onSubmitted: (_) => _open(),
           ),

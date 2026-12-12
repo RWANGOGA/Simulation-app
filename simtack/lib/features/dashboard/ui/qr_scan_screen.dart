@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
@@ -249,6 +250,26 @@ class _QrScanScreenState extends State<QrScanScreen> {
     _controller.start();
   }
 
+  /// Browsers only expose the camera on HTTPS (or localhost). A plain-http
+  /// deployment fails with a generic error, so name the real cause.
+  String _cameraErrorMessage(MobileScannerException error) {
+    if (error.errorCode == MobileScannerErrorCode.permissionDenied) {
+      return 'Camera permission denied. Allow camera access in system '
+          'settings to scan patient QR codes.';
+    }
+    if (kIsWeb) {
+      final host = Uri.base.host;
+      final secure = Uri.base.scheme == 'https' ||
+          host == 'localhost' ||
+          host == '127.0.0.1';
+      if (!secure) {
+        return 'The camera only works on an https:// page. Open the app '
+            'from its https address, or paste the scanned code instead.';
+      }
+    }
+    return 'Could not start the camera (${error.errorCode}).';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -282,12 +303,22 @@ class _QrScanScreenState extends State<QrScanScreen> {
               return Center(
                 child: Padding(
                   padding: const EdgeInsets.all(32),
-                  child: Text(
-                    error.errorCode == MobileScannerErrorCode.permissionDenied
-                        ? 'Camera permission denied. Allow camera access in system settings to scan patient QR codes.'
-                        : 'Could not start the camera (${error.errorCode}).',
-                    style: const TextStyle(color: Colors.white),
-                    textAlign: TextAlign.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _cameraErrorMessage(error),
+                        style: const TextStyle(color: Colors.white),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      // Without this the only way out of a dead camera view
+                      // was the app bar's back arrow, which is easy to miss.
+                      TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Close'),
+                      ),
+                    ],
                   ),
                 ),
               );

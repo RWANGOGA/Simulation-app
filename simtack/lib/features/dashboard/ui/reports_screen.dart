@@ -53,7 +53,12 @@ class _ReportsScreenState extends State<ReportsScreen> {
     _loadReports();
   }
 
+  /// Bumped per load so a slow response for "week" cannot overwrite the
+  /// numbers of the "month" the practitioner has since switched to.
+  int _loadToken = 0;
+
   Future<void> _loadReports() async {
+    final token = ++_loadToken;
     setState(() {
       _isLoading = true;
       _error = null;
@@ -61,11 +66,11 @@ class _ReportsScreenState extends State<ReportsScreen> {
     try {
       final reports =
           await PractitionerAnalytics.instance.reports(period: _period);
-      if (mounted) setState(() => _reports = reports);
+      if (mounted && token == _loadToken) setState(() => _reports = reports);
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted && token == _loadToken) setState(() => _error = '$e');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted && token == _loadToken) setState(() => _isLoading = false);
     }
   }
 
@@ -150,7 +155,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   )
                 : _error != null
                     ? _buildError(_error!)
-                    : _buildContent(_reports!),
+                    : _buildContent(_reports ?? const <String, dynamic>{}),
           ),
         ],
       ),
@@ -244,104 +249,64 @@ class _ReportsScreenState extends State<ReportsScreen> {
           children: [
             _periodSelector(),
             const SizedBox(height: 20),
-            Wrap(
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                GhStatTile(
+            GhSummaryStrip(
+              metrics: [
+                GhMetric(
                   label: t.statTotalSessionsLabel,
                   value: '$total',
-                  icon: Icons.people_outline,
-                  tone: GhTone.accent,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(builder: (_) => const SessionListScreen()),
-                  ),
+                  onTap: () => _openSessions(),
                 ),
-                GhStatTile(
+                GhMetric(
                   label: t.statHighRiskLabel,
                   value: '$highRiskCount',
-                  icon: Icons.warning_amber_outlined,
                   tone: GhTone.danger,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(
-                        builder: (_) =>
-                            const SessionListScreen(initialRiskLevel: 'HIGH')),
-                  ),
+                  onTap: () => _openSessions(risk: 'HIGH'),
                 ),
-                GhStatTile(
+                GhMetric(
                   label: t.statMediumRiskLabel,
                   value: '$mediumRiskCount',
-                  icon: Icons.trending_up,
                   tone: GhTone.attention,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(
-                        builder: (_) => const SessionListScreen(
-                            initialRiskLevel: 'MEDIUM')),
-                  ),
+                  onTap: () => _openSessions(risk: 'MEDIUM'),
                 ),
-                GhStatTile(
+                GhMetric(
                   label: t.statLowRiskLabel,
                   value: '$lowRiskCount',
-                  icon: Icons.check_circle_outline,
                   tone: GhTone.success,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(
-                        builder: (_) =>
-                            const SessionListScreen(initialRiskLevel: 'LOW')),
-                  ),
+                  onTap: () => _openSessions(risk: 'LOW'),
                 ),
-                GhStatTile(
+                GhMetric(
                   label: t.statusOpenLabel,
                   value: '$openCount',
-                  icon: Icons.folder_open,
                   tone: GhTone.accent,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(
-                        builder: (_) =>
-                            const SessionListScreen(initialStatus: 'open')),
-                  ),
+                  onTap: () => _openSessions(status: 'open'),
                 ),
-                GhStatTile(
+                GhMetric(
                   label: t.statusClosedLabel,
                   value: '$closedCount',
-                  icon: Icons.check_box_outlined,
                   tone: GhTone.done,
-                  width: 190,
-                  onTap: () => Navigator.of(context).push(
-                    AppPageRoute(
-                        builder: (_) =>
-                            const SessionListScreen(initialStatus: 'closed')),
-                  ),
+                  onTap: () => _openSessions(status: 'closed'),
                 ),
-                if (avgSeverity != null)
-                  GhStatTile(
-                    label: t.statAvgSeverityLabel,
-                    value: '${avgSeverity.toStringAsFixed(1)}/10',
-                    icon: Icons.speed,
-                    tone: GhTone.attention,
-                    width: 190,
-                    onTap: () => Navigator.of(context).push(
-                      AppPageRoute(builder: (_) => const SessionListScreen()),
-                    ),
-                  ),
-                if (avgRiskScore != null)
-                  GhStatTile(
-                    label: t.statAvgRiskScoreLabel,
-                    value: avgRiskScore.toStringAsFixed(2),
-                    icon: Icons.insights_outlined,
-                    tone: GhTone.danger,
-                    width: 190,
-                    onTap: () => Navigator.of(context).push(
-                      AppPageRoute(builder: (_) => const SessionListScreen()),
-                    ),
-                  ),
               ],
             ),
+            if (avgSeverity != null || avgRiskScore != null) ...[
+              const SizedBox(height: 12),
+              GhSummaryStrip(
+                metrics: [
+                  if (avgSeverity != null)
+                    GhMetric(
+                      label: t.statAvgSeverityLabel,
+                      value: '${avgSeverity.toStringAsFixed(1)}/10',
+                      onTap: () => _openSessions(),
+                    ),
+                  if (avgRiskScore != null)
+                    GhMetric(
+                      label: t.statAvgRiskScoreLabel,
+                      value: avgRiskScore.toStringAsFixed(2),
+                      onTap: () => _openSessions(),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 32),
             if (openCount + closedCount > 0) ...[
               _sectionTitle(t.sessionStatusTitle),
@@ -389,6 +354,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
   }
 
   Widget _sectionTitle(String text) => GhSectionHeader(text);
+
+  /// One place that opens the session list, so every figure on this screen
+  /// drills into the same filtered table the dashboard uses.
+  void _openSessions({String? risk, String? status}) {
+    Navigator.of(context).push(
+      AppPageRoute(
+        builder: (_) => SessionListScreen(
+          initialRiskLevel: risk,
+          initialStatus: status,
+        ),
+      ),
+    );
+  }
 
   /// Donut chart with a legend list beside/below it. Caps the pie at the
   /// top 6 slices (already sorted by count from the backend) plus an

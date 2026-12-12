@@ -21,6 +21,7 @@ import '../../../core/widgets/body_3d_fallback.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../report/ui/clinical_report_screen.dart';
 import 'qr_scan_screen.dart';
+import 'session_format.dart';
 import 'practitioner_scaffold.dart';
 
 /// The one input border shape in this screen: 6px radius, one pixel, so the
@@ -121,6 +122,10 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
   String? _error;
   QrScanResult? _scannedRecord;
 
+  /// Bumped on every lookup and every clear, so a slow answer for a code the
+  /// practitioner has since changed cannot overwrite the current one.
+  int _loadToken = 0;
+
   @override
   void initState() {
     super.initState();
@@ -142,7 +147,9 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
     final code = value.trim().toUpperCase();
     _debounce?.cancel();
     if (code.isEmpty) {
+      _loadToken++;
       setState(() {
+        _loading = false;
         _enteredCode = '';
         _sessions = [];
         _error = null;
@@ -155,20 +162,26 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
   }
 
   Future<void> _loadHistory(String code) async {
+    final token = ++_loadToken;
     setState(() {
+      // A passport read for another patient must not stay on screen under a
+      // new code.
+      if (_scannedRecord != null && _scannedRecord!.code != code) {
+        _scannedRecord = null;
+      }
       _enteredCode = code;
       _loading = true;
       _error = null;
     });
     try {
       final results = await OfflineRepository.instance.getLatestVisit(code);
-      if (!mounted) return;
+      if (!mounted || token != _loadToken) return;
       setState(() {
         _sessions = results;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || token != _loadToken) return;
       setState(() {
         _error = 'Could not load patient history.';
         _sessions = [];
@@ -193,6 +206,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
         _error = null;
         _loading = false;
       });
+      _loadToken++;
       _debounce?.cancel();
       return;
     }
@@ -212,19 +226,12 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
 
   /// Score → tone. This is the same mapping the dashboard uses, so a pin on the
   /// body map and a label in the session list cannot disagree about "medium".
-  GhTone _riskTone(double? score) {
-    final s = score ?? 0.0;
-    if (s >= 0.7) return GhTone.danger;
-    if (s >= 0.4) return GhTone.attention;
-    return GhTone.success;
-  }
+  /// The cut-offs come from the risk engine's own rules via [riskBandFor], not
+  /// a private 0.7/0.4 copy, so this screen cannot disagree with the lists.
+  GhTone _riskTone(double? score) => riskBandFor(score ?? 0.0).tone;
 
-  String _getRiskLabel(double? score) {
-    final s = score ?? 0.0;
-    if (s >= 0.7) return 'HIGH';
-    if (s >= 0.4) return 'MEDIUM';
-    return 'LOW';
-  }
+  String _getRiskLabel(double? score) =>
+      riskBandFor(score ?? 0.0).filterKey ?? 'LOW';
 
   String _riskDisplayLabel(BuildContext context, String level) {
     final t = AppLocalizations.of(context)!;
@@ -376,7 +383,9 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                   embeddedImageStyle: const QrEmbeddedImageStyle(
                     size: Size(26, 26),
                   ),
-                  embeddedImageEmitsError: true,
+                  // false: if the logo asset fails to decode the symbol is still
+                  // painted, just without the logo. true blanked the whole QR.
+                  embeddedImageEmitsError: false,
                 ),
               ),
             ),
@@ -694,7 +703,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
     // sum, so an escalated session can otherwise sit here looking ordinary.
     final redFlag = session.needsEmergencyCare;
     final isClosed = session.status == 'closed';
-    final dateStr = DateFormat('dd MMM yyyy, HH:mm').format(session.createdAt);
+    final dateStr = DateFormat('dd MMM yyyy, HH:mm').format(session.createdAt.toLocal());
 
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:simtack/core/theme/github_kit.dart';
 import 'package:simtack/features/dashboard/data/practitioner_analytics.dart';
 import 'package:simtack/features/dashboard/ui/reports_screen.dart';
 import 'package:simtack/l10n/app_localizations.dart';
@@ -102,5 +103,23 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('2'), findsWidgets);
+  });
+
+  testWidgets('figures sit in one summary strip, not a tile grid',
+      (tester) async {
+    final patient = await seedPatient();
+    await fileReport(
+      patientCode: patient.code,
+      region: 'Chest / Heart',
+      painType: 'Sharp',
+      severity: 7,
+      riskScore: 0.80,
+    );
+
+    await tester.pumpWidget(_wrap(const ReportsScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(GhSummaryStrip), findsWidgets);
+    expect(find.byType(GhStatTile), findsNothing);
   });
 }

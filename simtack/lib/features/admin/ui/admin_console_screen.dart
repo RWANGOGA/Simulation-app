@@ -542,11 +542,7 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
               if (riskValue != null)
                 GhLabel(
                   'Risk ${riskValue.toStringAsFixed(2)}',
-                  tone: riskValue >= 0.7
-                      ? GhTone.danger
-                      : riskValue >= 0.4
-                          ? GhTone.attention
-                          : GhTone.success,
+                  tone: riskBandFor(riskValue).tone,
                 ),
             ],
           ),

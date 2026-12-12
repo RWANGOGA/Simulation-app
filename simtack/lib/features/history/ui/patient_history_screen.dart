@@ -3,12 +3,12 @@ import 'package:simtack/core/theme/app_tokens.dart';
 import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/core/theme/app_palette.dart';
 import 'package:simtack/core/theme/app_page.dart';
-import 'package:intl/intl.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/offline_repository.dart';
 import '../../../core/network/auth_service.dart';
 import '../../auth/ui/login_screen.dart';
 import '../../report/ui/clinical_report_screen.dart';
+import '../../dashboard/ui/session_format.dart';
 import '../../../core/theme/app_page_route.dart';
 
 class PatientHistoryScreen extends StatefulWidget {
@@ -68,12 +68,8 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
     }
   }
 
-  String _getRiskLevel(double? score) {
-    if (score == null) return 'UNKNOWN';
-    if (score >= 0.7) return 'HIGH';
-    if (score >= 0.4) return 'MEDIUM';
-    return 'LOW';
-  }
+  String _getRiskLevel(Object? score) =>
+      riskBandFor(score).filterKey ?? 'UNKNOWN';
 
   /// Profile tab: shows the signed-in practitioner's account details and
   /// the logout action.
@@ -223,9 +219,12 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                       final session = _history[index];
                       final riskLevel = _getRiskLevel(session['risk_score']);
                       final riskColor = _getRiskColor(riskLevel);
-                      final date = DateTime.parse(session['created_at']);
-                      final formattedDate =
-                          DateFormat('dd MMM yyyy, HH:mm a').format(date);
+                      // tryParse + toLocal: one bad timestamp no longer
+                      // crashes the list, and 24-hour time no longer carries
+                      // a stray AM/PM.
+                      final formattedDate = formatSessionTime(
+                          session['created_at'],
+                          withYear: true);
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),

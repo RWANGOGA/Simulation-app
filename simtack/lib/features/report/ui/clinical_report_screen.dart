@@ -8,6 +8,7 @@ import '../../../core/offline/offline_repository.dart';
 import '../../../core/models/patient_profile.dart';
 import '../../../l10n/app_localizations.dart';
 import 'shap_explanation_widget.dart';
+import '../../dashboard/ui/session_format.dart' show riskBands;
 import '../../../core/widgets/story_pager.dart';
 
 // ──────────────────────────────────────────────────────────────────────────────
@@ -124,8 +125,9 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
   // in and shared by other screens that don't need localizing.
   String _riskLevelDisplay(BuildContext context, double score) {
     final t = AppLocalizations.of(context)!;
-    if (score >= 0.7) return t.statHighRiskLabel.toUpperCase();
-    if (score >= 0.4) return t.statMediumRiskLabel.toUpperCase();
+    final (high, medium) = riskBands;
+    if (score >= high) return t.statHighRiskLabel.toUpperCase();
+    if (score >= medium) return t.statMediumRiskLabel.toUpperCase();
     return t.statLowRiskLabel.toUpperCase();
   }
 
@@ -270,7 +272,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
     final visit = _currentVisit;
     final worst = _visitWorst(visit);
     final score = worst.riskScore ?? 0.0;
-    final isHighRisk = score >= 0.7;
+    final isHighRisk = score >= riskBands.$1;
     final riskColor =
         isHighRisk ? AppAccent.danger(context) : AppAccent.success(context);
 
@@ -938,9 +940,10 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
     final worst = _visitWorst(visit);
     final score = worst.riskScore ?? 0.0;
     final isSelected = index == _selectedVisit;
-    final riskColor = score >= 0.7
+    final (highBand, mediumBand) = riskBands;
+    final riskColor = score >= highBand
         ? AppAccent.danger(context)
-        : score >= 0.4
+        : score >= mediumBand
             ? AppAccent.warning(context)
             : AppAccent.success(context);
     final number = _visits.length - index;
@@ -1043,8 +1046,9 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
 
   /// Urgency implied by the score band alone.
   int _bandRank(double? score) {
-    if ((score ?? 0) >= 0.7) return 2;
-    if ((score ?? 0) >= 0.4) return 1;
+    final (high, medium) = riskBands;
+    if ((score ?? 0) >= high) return 2;
+    if ((score ?? 0) >= medium) return 1;
     return 0;
   }
 

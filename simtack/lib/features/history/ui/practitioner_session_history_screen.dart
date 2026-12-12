@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import '../../../core/theme/github_kit.dart';
 import '../../../core/theme/github_palette.dart';
 import '../../../core/theme/app_page.dart';
@@ -8,6 +7,7 @@ import '../../../core/theme/app_header_bar.dart';
 import '../../../core/offline/offline_repository.dart';
 import '../../report/ui/clinical_report_screen.dart';
 import '../../dashboard/ui/practitioner_scaffold.dart';
+import '../../dashboard/ui/session_format.dart';
 
 class PractitionerSessionHistoryScreen extends StatefulWidget {
   const PractitionerSessionHistoryScreen({super.key});
@@ -91,12 +91,10 @@ class _PractitionerSessionHistoryScreenState
     _loadHistory(reset: true);
   }
 
-  String _getRiskLevel(double? score) {
-    if (score == null) return 'UNKNOWN';
-    if (score >= 0.7) return 'HIGH';
-    if (score >= 0.4) return 'MEDIUM';
-    return 'LOW';
-  }
+  /// Takes the raw JSON value: a whole-number score arrives as an `int`, and
+  /// the old `as double?` cast threw on it. Cut-offs come from the risk rules.
+  String _getRiskLevel(Object? score) =>
+      riskBandFor(score).filterKey ?? 'UNKNOWN';
 
   /// Score → tone. One mapping for the whole console, matching the dashboard.
   GhTone _riskTone(String level) {
@@ -239,7 +237,7 @@ class _PractitionerSessionHistoryScreenState
   }
 
   Widget _sessionRow(Map<String, dynamic> session, {required bool isLast}) {
-    final riskLevel = _getRiskLevel(session['risk_score'] as double?);
+    final riskLevel = _getRiskLevel(session['risk_score']);
     final tone = _riskTone(riskLevel);
     // This list holds raw JSON rather than TriageResult, so the red flag is read
     // straight off the payload. `is Map` instead of a cast: a malformed row must
@@ -249,8 +247,8 @@ class _PractitionerSessionHistoryScreenState
     final isRedFlag = escalationLevel == 'emergency';
     final isUrgent = escalationLevel == 'urgent';
     final isClosed = session['status'] == 'closed';
-    final date = DateTime.parse(session['created_at'] as String);
-    final formattedDate = DateFormat('dd MMM yyyy, HH:mm').format(date);
+    final formattedDate =
+        formatSessionTime(session['created_at'], withYear: true);
 
     return GhActionRow(
       icon: isRedFlag ? Icons.emergency_outlined : Icons.monitor_heart_outlined,

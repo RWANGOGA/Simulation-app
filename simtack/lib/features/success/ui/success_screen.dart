@@ -560,7 +560,9 @@ class _SuccessScreenState extends State<SuccessScreen> {
                         embeddedImageStyle: const QrEmbeddedImageStyle(
                           size: Size(28, 28),
                         ),
-                        embeddedImageEmitsError: true,
+                        // false: if the logo asset fails to decode the symbol is still
+                  // painted, just without the logo. true blanked the whole QR.
+                  embeddedImageEmitsError: false,
                       ),
                       const SizedBox(height: 12),
                       Text(
