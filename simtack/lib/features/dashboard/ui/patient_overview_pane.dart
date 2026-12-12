@@ -142,7 +142,12 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
     final code = _enteredCode;
     final results = List<TriageResult>.of(_sessions);
     setState(() => _sealing = true);
+    // Paint "Sealing…" first. The zero-length delay is the same two-step the
+    // unlock page uses: it hands control back to the event loop so the busy
+    // state is really on screen before the synchronous key derivation starts.
     await WidgetsBinding.instance.endOfFrame;
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
     final phrase = generatePassportPhrase();
     final record = PassportRecord.fromResults(
       patientCode: code,

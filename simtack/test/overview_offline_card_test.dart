@@ -60,6 +60,13 @@ void main() {
 
     await tester.ensureVisible(find.byKey(const Key('create_offline_card')));
     await tester.tap(find.byKey(const Key('create_offline_card')));
+    // Sealing waits one frame and one timer tick, then runs key stretching, so
+    // pump until the phrase is on screen rather than trusting one settle.
+    for (var i = 0;
+        i < 20 && find.byKey(const Key('offline_phrase')).evaluate().isEmpty;
+        i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await tester.pumpAndSettle();
 
     // After: the bytes carry the record, the phrase is shown, and the caption
