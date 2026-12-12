@@ -544,13 +544,15 @@ class _SuccessScreenState extends State<SuccessScreen> {
               // QR CODE SECTION
               RepaintBoundary(
                 key: _qrKey,
-                child: AppCard(
-                  padding: const EdgeInsets.all(20),
-                  borderColor: AppAccent.primary(context),
-                  borderWidth: 2,
-                  child: Stack(
-                    fit: StackFit.passthrough,
-                    children: [
+                child: KeyedSubtree(
+                  key: const Key('passport_card_capture'),
+                  child: AppCard(
+                    padding: const EdgeInsets.all(20),
+                    borderColor: AppAccent.primary(context),
+                    borderWidth: 2,
+                    child: Stack(
+                      fit: StackFit.passthrough,
+                      children: [
                       Positioned.fill(
                         child: IgnorePointer(
                           child: Center(
@@ -576,7 +578,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                           ),
                         ),
                       ),
-                      Column(
+                        Column(
                         children: [
                           Text(
                             t.qrPassportLabel,
@@ -585,6 +587,16 @@ class _SuccessScreenState extends State<SuccessScreen> {
                               fontWeight: FontWeight.bold,
                               color: AppAccent.primary(context),
                               letterSpacing: 1,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Patient ID: ${widget.patientId}',
+                            key: const Key('passport_patient_id'),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: AppPalette.textPrimary(context),
                             ),
                           ),
                           const SizedBox(height: 12),
@@ -731,6 +743,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                         ],
                       ),
                     ],
+                    ),
                   ),
                 ),
               ),

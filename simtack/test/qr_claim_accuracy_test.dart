@@ -244,6 +244,14 @@ void main() {
       expect(find.byIcon(Icons.download), findsOneWidget);
       expect(find.byIcon(Icons.print), findsOneWidget);
       expect(find.byIcon(Icons.share), findsOneWidget);
+      expect(find.text('Patient ID: P-TEST1234'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('Patient ID: P-TEST1234'),
+          matching: find.byKey(const Key('passport_card_capture')),
+        ),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('passport_watermark')), findsOneWidget);
       expect(find.byKey(const Key('passport_risk_summary')), findsOneWidget);
       final category = tester.widget<Text>(
