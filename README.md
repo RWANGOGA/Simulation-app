@@ -38,6 +38,7 @@ bytes that make it true.
 - [CI / CD](#ci--cd)
 - [Security and privacy](#security-and-privacy)
 - [Known limitations](#known-limitations)
+- [Changelog](#changelog)
 - [Contributing](#contributing)
 
 ---
@@ -181,6 +182,10 @@ Welcome → Patient Info → Body Map → Pain Wizard → Review → Result + QR
 2. Scan a QR passport. The scanner decides the payload family from its bytes:
    - `ABP1:…` → sealed record, decrypted with the printed six-character phrase;
    - otherwise → a patient code / report URL to open.
+
+   From **Patients** the practitioner can also look a patient up by code and press
+   **Create offline card**: the latest visit on this device is sealed into a
+   passport with a fresh phrase shown under the QR (see [QR passport](#qr-passport)).
 3. The clinical report shows demographics, the triage decision, explainable factor
    bars, the visit timeline, and answered AI questions.
 4. `PATCH /triage/{id}/decision` records the disposition; offline it is queued in
@@ -396,6 +401,34 @@ https://…/#/p/ABP1:base64url(salt | IV | ciphertext | tag)
   pain points (region, severity, character, tier). It does **not** carry name,
   phone, address, next of kin, the full factor breakdown or questionnaire answers.
 
+#### Creating a card from the patient overview
+
+The patient's own success screen is not the only place a card is made. On the
+practitioner's **Patients** screen the QR starts as a pointer (it needs internet,
+and its caption says so). **Create offline card** seals the patient's latest visit
+on this device with `PassportRecord.fromResults` + `passportPayloadFor` and a new
+phrase from `generatePassportPhrase()`:
+
+- The phrase is shown beside the code, held in memory only, and never stored or
+  sent anywhere. Looking the patient up again, refreshing, or typing another code
+  discards the card, so a card sealed from old data cannot outlive it.
+- The caption under the QR is chosen from the bytes by `passportHint()`, so if the
+  visit is too large for one symbol the screen falls back to the pointer and says
+  it needs internet instead of claiming the card works offline.
+- The button only appears when this device holds a visit for that code.
+
+#### Unlock page behaviour
+
+- The phrase box upper-cases input and ignores spaces and dashes.
+- Percent-encoded or whitespace-padded links (copied from a chat app or browser
+  bar) are decoded before the envelope is read.
+- A pasted **report link** is explained as a report link needing internet, not
+  reported as a broken passport.
+- After three wrong phrases each further attempt waits 5 s, 10 s, 15 s … up to
+  60 s. This slows guessing at the screen only; it does not stop someone who
+  copies the QR and guesses offline (see `simtack/docs/threat-model.md`).
+- If the centre logo fails to load, the QR is still drawn without it.
+
 ### 2. Pointer passport
 
 ```text
@@ -586,6 +619,7 @@ Flutter build-time settings:
 |---|---|
 | `--dart-define=API_BASE_URL=…` | Override the API base URL |
 | `--dart-define=API_DEBUG_HOST=…` | Debug host, default `127.0.0.1` |
+| `--dart-define=REPORT_BASE_URL=…` | Address printed into QR report links, e.g. `http://192.168.x.x:5000` to scan a debug build from a phone. Native builds only; web uses the page's own origin |
 
 Release builds default to `https://backend-fastapi-linv.onrender.com/api/v1`.
 
@@ -824,12 +858,54 @@ These are deliberate boundaries, not hidden behaviour:
    them in `api_client.dart` / the report screen when the deployment moves.
 8. **`spo2` is retired.** The column remains on older rows; nothing reads or
    writes it, because a camera perfusion proxy is not pulse oximetry.
-9. **The interactive 3D body viewer is web-only.** It renders in an iframe from
+9. **The unlock phrase is a capability, not a strong secret.** Six characters from
+   a 19-symbol alphabet is about 26 bits. The retry delay on the unlock page only
+   slows someone at the screen; a copied QR can still be guessed offline.
+10. **Web camera scanning needs HTTPS and a hosted decoder.** The scanner says so
+    on a plain-http page; serving the decoder with the app is still to do (see
+    [Changelog](#changelog)).
+11. **The interactive 3D body viewer is web-only.** It renders in an iframe from
    `simtack/web/anatomy3d/` (the tracked `assets/anatomy3d/` tree is its source
    copy). On mobile the app uses the bundled 2D atlas instead. On web the lite
    skin atlas (~1 MB) is shown first and the full atlas upgrades in the
    background; both are cached by Flutter's generated service worker, so the
    3D body also works offline after the first prepared visit.
+
+---
+
+## Changelog
+
+Newest first. Items marked *unverified* were written without a Flutter SDK in the
+authoring environment and are confirmed only by the CI run on `main`.
+
+### December 2026
+
+- **Offline card from the patient overview** — practitioners can seal a patient's
+  latest on-device visit into an encrypted QR with a fresh phrase.
+  `patient_overview_pane.dart`, `test/overview_offline_card_test.dart`.
+  *Unverified.*
+- **Reports, QR unlock and shared risk bands** — Reports uses one summary strip
+  instead of a tile grid; the unlock page has a retry delay, percent-decoding and
+  a report-link message; the scanner has Close and an https-only hint; the QR
+  survives a missing logo; `REPORT_BASE_URL` replaces the hard-coded debug URL.
+  Every screen now takes High/Medium/Low from `riskBandFor` / `riskBands`
+  (`session_format.dart`) instead of a private 0.7/0.4. The inline radius and
+  font-size ceilings are locked at 45 and 214. *Unverified.*
+- **Dashboard and admin redesign** — summary strip, one session table, filters in
+  place, one primary action; admin overview strip and a "More" menu for
+  deactivate/role changes; stale-response protection and honest empty/error
+  states throughout. *Unverified.*
+- **QR passport fixes** — limb-visit region dictionary extended (append-only),
+  scanner result typed (`QrScanResult`), phrase input normalised, red-flag action
+  printed on the unlock page, signed-in deep link opens the report. Backend suite:
+  442 passed.
+
+### Still to do
+
+Audit of the remaining patient-side screens, Luganda/Swahili overflow and screen
+reader labels, backend rate limiting and admin-action tests, offline sync
+conflict tests, hosting the web scanner decoder over HTTPS, and moving the last
+inline font sizes and radii onto theme tokens.
 
 ---
 
