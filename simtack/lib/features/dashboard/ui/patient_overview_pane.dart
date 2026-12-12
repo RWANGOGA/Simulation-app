@@ -10,6 +10,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/network/api_client.dart';
 import '../../../core/offline/offline_repository.dart';
+import '../../../core/offline/passport_cipher.dart';
+import '../../../core/offline/passport_record.dart';
 import '../../../core/offline/qr_passport.dart';
 import '../../../core/theme/app_page_route.dart';
 import '../../../core/theme/app_page.dart';
@@ -126,6 +128,40 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
   /// practitioner has since changed cannot overwrite the current one.
   int _loadToken = 0;
 
+  /// The encrypted card for this patient's latest visit, once the practitioner
+  /// asks for it. The phrase is generated here, shown beside the code and never
+  /// stored or sent anywhere — the same rule as the patient's own success screen.
+  String? _offlineData;
+  String? _offlinePhrase;
+  bool _sealing = false;
+
+  /// Seals the latest visit into a QR that opens with no connection. Key
+  /// stretching is synchronous and takes a moment, so paint the busy state first.
+  Future<void> _makeOfflineCard() async {
+    if (_sealing || _sessions.isEmpty) return;
+    final code = _enteredCode;
+    final results = List<TriageResult>.of(_sessions);
+    setState(() => _sealing = true);
+    await WidgetsBinding.instance.endOfFrame;
+    final phrase = generatePassportPhrase();
+    final record = PassportRecord.fromResults(
+      patientCode: code,
+      results: results,
+    );
+    final data = passportPayloadFor(
+      record: record.toMap(),
+      phrase: phrase,
+      patientCode: code,
+    );
+    // The practitioner may have typed another code while this ran.
+    if (!mounted || code != _enteredCode) return;
+    setState(() {
+      _sealing = false;
+      _offlineData = data;
+      _offlinePhrase = phrase;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -164,6 +200,10 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
   Future<void> _loadHistory(String code) async {
     final token = ++_loadToken;
     setState(() {
+      // A card sealed from the previous visit data must not outlive it.
+      _offlineData = null;
+      _offlinePhrase = null;
+      _sealing = false;
       // A passport read for another patient must not stay on screen under a
       // new code.
       if (_scannedRecord != null && _scannedRecord!.code != code) {
@@ -361,12 +401,13 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                   border: Border.all(color: GhColors.border(context)),
                 ),
                 child: QrImageView(
-                  data: passportPayload(_enteredCode),
+                  data: _offlineData ?? passportPayload(_enteredCode),
                   version: QrVersions.auto,
                   size: 200,
                   // White on black modules in every theme, with level Q so
                   // the centred logo cannot cost a scan. This code is only a
-                  // pointer, so the caption below says it needs internet.
+                  // pointer until the practitioner seals the visit, and the
+                  // caption below is read from the bytes either way.
                   backgroundColor: Colors.white,
                   errorCorrectionLevel: QrErrorCorrectLevel.Q,
                   eyeStyle: const QrEyeStyle(
@@ -396,12 +437,50 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                     color: GhColors.fgMuted(context),
                     fontWeight: FontWeight.w500)),
             const SizedBox(height: 4),
-            Text(t.qrNeedsInternetHint,
+            if (_offlineData != null &&
+                passportCarriesRecord(_offlineData!) &&
+                _offlinePhrase != null) ...[
+              const SizedBox(height: 8),
+              SelectableText.rich(
+                key: const Key('offline_phrase'),
+                TextSpan(children: [
+                  TextSpan(
+                    text: '${t.qrPassportKeyLabel}: ',
+                    style: GhType.meta
+                        .copyWith(color: GhColors.fgMuted(context)),
+                  ),
+                  TextSpan(
+                    text: _offlinePhrase,
+                    style: GhType.code.copyWith(
+                        letterSpacing: 3, fontWeight: FontWeight.w600),
+                  ),
+                ]),
+                textAlign: TextAlign.center,
+              ),
+            ],
+            const SizedBox(height: 4),
+            Text(
+                passportHint(
+                  payload: _offlineData ?? passportPayload(_enteredCode),
+                  offlinePassport: t.qrOfflinePassportHint,
+                  needsInternet: t.qrNeedsInternetHint,
+                ),
                 textAlign: TextAlign.center,
                 style: GhType.meta.copyWith(
                   color: GhColors.fgMuted(context),
                   fontSize: 11,
                 )),
+            if (_sessions.isNotEmpty && !passportCarriesRecord(_offlineData ?? '')) ...[
+              const SizedBox(height: 12),
+              GhButton(
+                _sealing ? 'Sealing…' : 'Create offline card',
+                key: const Key('create_offline_card'),
+                icon: Icons.lock_outline,
+                variant: GhButtonVariant.secondary,
+                expanded: true,
+                onPressed: _sealing ? null : _makeOfflineCard,
+              ),
+            ],
             if (_scannedRecord?.record != null) ...[
               const SizedBox(height: 16),
               const GhBanner(
