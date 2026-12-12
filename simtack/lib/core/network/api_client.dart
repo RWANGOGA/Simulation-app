@@ -164,6 +164,7 @@ class TriageReport {
   final String? direction;
   final String? depth;
   final String? expansionBehavior;
+  final String? symptomDescription;
   final List<String>? triggers;
   final List<String>? relievers;
   final List<String>? dailyLimitations;
@@ -179,6 +180,7 @@ class TriageReport {
     this.direction,
     this.depth,
     this.expansionBehavior,
+    this.symptomDescription,
     this.triggers,
     this.relievers,
     this.dailyLimitations,
@@ -196,6 +198,8 @@ class TriageReport {
         if (depth != null) 'depth': depth,
         if (expansionBehavior != null && expansionBehavior!.isNotEmpty)
           'expansion_behavior': expansionBehavior,
+        if (symptomDescription != null && symptomDescription!.isNotEmpty)
+          'symptom_description': symptomDescription,
         if (triggers != null && triggers!.isNotEmpty)
           'triggers': jsonEncode(triggers),
         if (relievers != null && relievers!.isNotEmpty)
@@ -222,6 +226,7 @@ class TriageReport {
         direction: json['direction'] as String?,
         depth: json['depth'] as String?,
         expansionBehavior: json['expansion_behavior'] as String?,
+        symptomDescription: json['symptom_description'] as String?,
         triggers: _stringList(json['triggers']),
         relievers: _stringList(json['relievers']),
         dailyLimitations: _stringList(json['daily_limitations']),
@@ -246,6 +251,7 @@ class TriageReport {
         direction: direction,
         depth: depth,
         expansionBehavior: expansionBehavior,
+        symptomDescription: symptomDescription,
         triggers: triggers,
         relievers: relievers,
         dailyLimitations: dailyLimitations,
@@ -378,6 +384,7 @@ class TriageResult {
   final String? direction;
   final String? depth;
   final String? expansionBehavior;
+  final String? symptomDescription;
   final List<String> triggers;
   final List<String> relievers;
   final List<String> dailyLimitations;
@@ -426,6 +433,7 @@ class TriageResult {
     this.direction,
     this.depth,
     this.expansionBehavior,
+    this.symptomDescription,
     this.triggers = const [],
     this.relievers = const [],
     this.dailyLimitations = const [],
@@ -479,6 +487,7 @@ class TriageResult {
       direction: json['direction'] as String?,
       depth: json['depth'] as String?,
       expansionBehavior: json['expansion_behavior'] as String?,
+      symptomDescription: json['symptom_description'] as String?,
       triggers: _parseListString(json['triggers']),
       relievers: _parseListString(json['relievers']),
       dailyLimitations: _parseListString(json['daily_limitations']),

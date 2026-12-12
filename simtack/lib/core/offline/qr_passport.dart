@@ -24,12 +24,11 @@ const String passportPayloadPrefix = passportPrefix;
 ///
 /// Measured on the **whole printed link** (not just the envelope) with the
 /// encoder the app actually uses: error correction level Q (25%), which leaves
-/// room for the centred logo. The compact record encoding keeps a full
-/// twelve-point visit under about 250 bytes, and 320 is a comfortable ceiling:
-/// it stays near QR version 17, about 85 modules, which a phone camera reads
-/// reliably. Longer visits fall back to the plain report link rather than
-/// printing a symbol that misreads.
-const int passportByteCeiling = 320;
+/// room for the centred logo. Patient demographics and symptom details now
+/// travel with the essentials, so the limit accommodates a typical complete
+/// intake. Longer visits fall back to the plain report link rather than
+/// printing an excessively dense symbol that a phone camera may misread.
+const int passportByteCeiling = 700;
 
 /// Marker for the self-contained web passport link.
 ///

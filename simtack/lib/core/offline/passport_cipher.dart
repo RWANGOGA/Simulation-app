@@ -104,8 +104,8 @@ class PassportOpening {
 /// `ABP1:base64url(salt | iv | ciphertext | tag)`.
 ///
 /// The plaintext is the compact binary record from `passport_codec.dart`, not
-/// JSON: the dictionary-indexed form keeps a full visit in roughly sixty bytes
-/// so an ordinary camera app shows a short link instead of a wall of text.
+/// JSON: the dictionary-indexed core keeps routine visits compact, while an
+/// extension carries the captured demographics and intake details.
 /// [openPassport] still accepts the JSON plaintext used by earlier prints.
 ///
 /// A fresh salt and IV per sealing, so two prints of the same visit never share
