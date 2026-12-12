@@ -253,9 +253,58 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
             'Patient ${record.patientCode}',
             style: TextStyle(color: AppPalette.textPrimary(context)),
           ),
+          if (record.patientName != null ||
+              record.patientDateOfBirth != null ||
+              record.patientAge != null ||
+              record.patientGender != null ||
+              record.patientWeight != null ||
+              record.patientHeight != null ||
+              record.patientPhone != null ||
+              record.patientAddress != null ||
+              record.patientNextOfKinName != null ||
+              record.patientNextOfKinPhone != null ||
+              record.patientHospitalName != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Patient details',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: AppPalette.textPrimary(context),
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            if (record.patientName != null)
+              _detail(context, 'Name', record.patientName!),
+            if (record.patientDateOfBirth != null)
+              _detail(context, 'Date of birth', record.patientDateOfBirth!),
+            if (record.patientAge != null)
+              _detail(context, 'Age', '${record.patientAge}'),
+            if (record.patientGender != null)
+              _detail(context, 'Gender', record.patientGender!),
+            if (record.patientWeight != null)
+              _detail(context, 'Weight', '${record.patientWeight} kg'),
+            if (record.patientHeight != null)
+              _detail(context, 'Height', '${record.patientHeight} cm'),
+            if (record.patientPhone != null)
+              _detail(context, 'Phone', record.patientPhone!),
+            if (record.patientAddress != null)
+              _detail(context, 'Address', record.patientAddress!),
+            if (record.patientNextOfKinName != null)
+              _detail(context, 'Next of kin', record.patientNextOfKinName!),
+            if (record.patientNextOfKinPhone != null)
+              _detail(
+                  context, 'Next of kin phone', record.patientNextOfKinPhone!),
+            if (record.patientHospitalName != null)
+              _detail(context, 'Hospital', record.patientHospitalName!),
+          ],
           if (record.tier != null)
             Text('Triage category: ${record.tier}',
                 style: TextStyle(color: AppPalette.textSecondary(context))),
+          if (record.riskScore != null)
+            _detail(context, 'Risk score', '${record.riskScore}'),
+          if (record.createdAt != null)
+            _detail(context, 'Recorded', record.createdAt!),
+          if (record.visitId != null)
+            _detail(context, 'Visit ID', record.visitId!),
           if (record.escalationLevel != null)
             Text('Red flag: ${record.escalationLevel}',
                 style: TextStyle(color: AppPalette.textSecondary(context))),
@@ -268,15 +317,37 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
               ),
             ),
           const SizedBox(height: 16),
-          for (final point in record.points)
+          for (final point in record.points) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
+              padding: const EdgeInsets.only(top: 8, bottom: 4),
               child: Text(
                 '${point.bodyRegion} · ${point.severity}/10'
                 '${point.painType.isEmpty ? '' : ' · ${point.painType}'}',
-                style: TextStyle(color: AppPalette.textPrimary(context)),
+                style: TextStyle(
+                  color: AppPalette.textPrimary(context),
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
+            if (point.tier != null)
+              _detail(context, 'Point triage category', point.tier!),
+            if (point.direction != null)
+              _detail(context, 'Direction', point.direction!),
+            if (point.depth != null) _detail(context, 'Depth', point.depth!),
+            if (point.expansionBehavior != null)
+              _detail(context, 'Spread', point.expansionBehavior!),
+            if (point.symptomDescription != null)
+              _detail(context, 'Description', point.symptomDescription!),
+            if (point.triggers.isNotEmpty)
+              _detail(context, 'Worsened by', point.triggers.join(', ')),
+            if (point.relievers.isNotEmpty)
+              _detail(context, 'Relieved by', point.relievers.join(', ')),
+            if (point.dailyLimitations.isNotEmpty)
+              _detail(context, 'Daily limitations',
+                  point.dailyLimitations.join(', ')),
+            for (final answer in point.questionAnswers.entries)
+              _detail(context, answer.key, answer.value),
+          ],
           const SizedBox(height: 20),
           OutlinedButton(
             onPressed: () => setState(() {
@@ -288,4 +359,12 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
           ),
         ],
       ));
+
+  Widget _detail(BuildContext context, String label, String value) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(
+          '$label: $value',
+          style: TextStyle(color: AppPalette.textSecondary(context)),
+        ),
+      );
 }

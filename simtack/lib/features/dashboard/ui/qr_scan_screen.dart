@@ -16,11 +16,12 @@ import '../../../core/theme/github_palette.dart';
 ///   * a legacy report link ("<base>/#/report/P-XXXX") carries no record, so the
 ///     only thing to recover is the anonymous patient code, and the full report
 ///     still needs the network to open;
-///   * a sealed passport ("ABP1:...") carries the clinical essentials encrypted
-///     inside itself. It is opened with the six-character phrase printed on the
-///     card, which works with no connection at all. The record is shown from the
-///     decrypted bytes; the code it holds is handed back so the practitioner can
-///     also open the full online report if they have a connection.
+///   * a sealed passport ("ABP1:...") carries captured demographics and
+///     submitted symptom details encrypted inside itself. It is opened with the
+///     six-character phrase printed on the card, which works with no connection
+///     at all. The record is shown from the decrypted bytes; the code it holds
+///     is handed back so the practitioner can also open the full online report
+///     if they have a connection.
 ///
 /// The family is decided by the bytes ([passportCarriesRecord]), never by a guess
 /// about what the patient meant to show.

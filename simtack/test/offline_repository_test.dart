@@ -42,6 +42,7 @@ void main() {
     int? patientId,
     String? patientCode,
     String? direction,
+    String? symptomDescription,
     List<String>? triggers,
     Map<String, String>? answers,
   }) =>
@@ -50,6 +51,7 @@ void main() {
         painType: painType,
         severity: severity,
         direction: direction,
+        symptomDescription: symptomDescription,
         visitId: visitId,
         patientId: patientId,
         patientCode: patientCode,
@@ -106,10 +108,13 @@ void main() {
         visitId: newVisitId(),
         triggers: ['Worse on exertion'],
         answers: {'radiation': 'left arm'},
+        symptomDescription: 'Burning pain after walking',
       ));
 
       expect(result.id, lessThan(0));
       expect(result.anonymousCode, patient.anonymousCode);
+      expect(result.symptomDescription, 'Burning pain after walking');
+      expect(result.patientName, 'Amina Nakato');
       // 0.40 region + 0.35 severity + 0.20 pain type + 0.05 BMI, clamped at 1.
       expect(result.riskScore, 1.0);
       expect(result.riskLevel, 'HIGH RISK');

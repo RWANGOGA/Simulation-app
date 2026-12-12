@@ -1,6 +1,6 @@
 /// The compact bytes that travel inside a printed passport.
 ///
-/// The first version of the passport encrypted the record as JSON. That was
+/// Earlier versions of the passport encrypted the record as JSON. That was
 /// easy to read and easy to test, but it was also roughly 250–400 bytes before
 /// base64, and a QR symbol that large shows up in an ordinary phone camera as
 /// ten lines of what looks like noise. The record contains almost no free text
@@ -14,8 +14,8 @@
 /// refused: a card printed by a newer app must still be readable by an older
 /// one, and a typo in a region name must not make the record unreadable.
 ///
-/// Compatibility is one-way by design: [decodePassportRecord] also accepts the
-/// old JSON plaintext, because cards already printed cannot be reissued.
+/// Compatibility is one-way by design: [decodePassportRecord] accepts older
+/// compact records and JSON plaintext, because printed cards cannot be reissued.
 library;
 
 import 'dart:convert';
@@ -23,7 +23,7 @@ import 'dart:typed_data';
 
 /// First byte of every compact plaintext. A JSON record starts with `{`, so the
 /// two formats cannot be mistaken for one another.
-const int passportRecordVersion = 2;
+const int passportRecordVersion = 3;
 
 /// The body regions the intake form offers, in the order the 2D and 3D maps
 /// use. Unknown regions are written as text after an escape marker.
@@ -118,6 +118,7 @@ const int _hasTier = 1 << 3;
 const int _hasEscalation = 1 << 4;
 const int _hasAction = 1 << 5;
 const int _createdIsText = 1 << 6;
+const int _hasExtensions = 1 << 7;
 
 /// Encodes [record] into the compact bytes that are encrypted into a passport.
 ///
@@ -136,6 +137,8 @@ Uint8List encodePassportRecord(Map<String, dynamic> record) {
 
   final createdText = createdAt is String && DateTime.tryParse(createdAt) == null;
 
+  final rows = record['p'] is List ? record['p'] as List : const [];
+  final extensions = _recordExtensions(record, rows);
   var flags = 0;
   if (visitId is String && visitId.isNotEmpty) flags |= _hasVisit;
   if (createdAt is String && createdAt.isNotEmpty) {
@@ -148,6 +151,7 @@ Uint8List encodePassportRecord(Map<String, dynamic> record) {
     flags |= _hasEscalation;
   }
   if (action is String && action.isNotEmpty) flags |= _hasAction;
+  if (extensions.isNotEmpty) flags |= _hasExtensions;
   out.addByte(flags);
 
   _writeString(out, (record['c'] as String?) ?? '');
@@ -177,8 +181,6 @@ Uint8List encodePassportRecord(Map<String, dynamic> record) {
   }
   if ((flags & _hasAction) != 0) _writeString(out, action as String);
 
-  final points = record['p'];
-  final rows = points is List ? points : const [];
   if (rows.length > 255) {
     throw const FormatException('A passport cannot carry more than 255 points');
   }
@@ -199,6 +201,7 @@ Uint8List encodePassportRecord(Map<String, dynamic> record) {
     }
   }
 
+  if (extensions.isNotEmpty) _writeString(out, jsonEncode(extensions));
   return out.takeBytes();
 }
 
@@ -218,7 +221,7 @@ Map<String, dynamic> decodePassportRecord(Uint8List bytes) {
 
   final reader = _Reader(bytes);
   final version = reader.uint8();
-  if (version != passportRecordVersion) {
+  if (version != 2 && version != passportRecordVersion) {
     throw FormatException('Unsupported passport record version $version');
   }
 
@@ -269,10 +272,54 @@ Map<String, dynamic> decodePassportRecord(Uint8List bytes) {
   }
   record['p'] = points;
 
+  if (version >= 3 && (flags & _hasExtensions) != 0) {
+    final decoded = jsonDecode(reader.string());
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Passport extensions are not an object');
+    }
+    if (decoded['d'] is Map) {
+      record['d'] = Map<String, dynamic>.from(decoded['d'] as Map);
+    }
+    final rawPointDetails = decoded['x'];
+    if (rawPointDetails is List) {
+      for (var i = 0; i < points.length && i < rawPointDetails.length; i++) {
+        final details = rawPointDetails[i];
+        if (details is Map) {
+          points[i].addAll(Map<String, dynamic>.from(details));
+        }
+      }
+    }
+  }
+
   if (!reader.isAtEnd) {
     throw const FormatException('Trailing bytes in passport record');
   }
   return record;
+}
+
+Map<String, dynamic> _recordExtensions(
+  Map<String, dynamic> record,
+  List rows,
+) {
+  final extensions = <String, dynamic>{};
+  if (record['d'] is Map) {
+    extensions['d'] = record['d'];
+  }
+  final pointDetails = [
+    for (final row in rows)
+      if (row is Map)
+        {
+          for (final entry in row.entries)
+            if (!const {'r', 's', 'y', 'g'}.contains(entry.key))
+              entry.key.toString(): entry.value,
+        }
+      else
+        const <String, dynamic>{},
+  ];
+  if (pointDetails.any((details) => details.isNotEmpty)) {
+    extensions['x'] = pointDetails;
+  }
+  return extensions;
 }
 
 bool _looksLikeJson(Uint8List bytes) {
@@ -309,6 +356,9 @@ String _readCode(_Reader reader, List<String> codes) {
 /// instructions to fit would be worse than spending two extra bytes.
 void _writeString(BytesBuilder out, String value) {
   final bytes = utf8.encode(value);
+  if (bytes.length > 0xFFFF) {
+    throw const FormatException('Passport text cannot exceed 65535 bytes');
+  }
   if (bytes.length < 255) {
     out.addByte(bytes.length);
   } else {

@@ -543,7 +543,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                       QrImageView(
                         data: _passportData,
                         version: QrVersions.auto,
-                        size: 240.0,
+                        size: 280.0,
                         // A fixed high-contrast pair and level Q keep the
                         // symbol scannable in dark mode and leave 25% of the
                         // code recoverable under the centred logo.

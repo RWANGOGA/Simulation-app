@@ -413,7 +413,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                       _offlineData ?? passportPayload(_enteredCode)),
                   data: _offlineData ?? passportPayload(_enteredCode),
                   version: QrVersions.auto,
-                  size: 200,
+                  size: 260,
                   // White on black modules in every theme, with level Q so
                   // the centred logo cannot cost a scan. This code is only a
                   // pointer until the practitioner seals the visit, and the

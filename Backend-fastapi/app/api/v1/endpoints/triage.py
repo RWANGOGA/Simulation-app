@@ -63,6 +63,7 @@ def _session_payload(session: TriageSession, patient) -> dict:
         "body_region": session.body_region, "pain_type": session.pain_type,
         "severity": session.severity, "heart_rate": session.heart_rate,
         "direction": session.direction, "depth": session.depth,
+        "symptom_description": session.symptom_description,
         "expansion_behavior": session.expansion_behavior, "triggers": session.triggers,
         "relievers": session.relievers, "daily_limitations": session.daily_limitations,
         "visit_id": session.visit_id,

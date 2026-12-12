@@ -14,6 +14,7 @@ class TriageBase(BaseModel):
     direction: Optional[str] = Field(None, description="e.g., Towards Back, Radiating Down")
     depth: Optional[str] = Field(None, description="e.g., Superficial, Moderate, Deep")
     expansion_behavior: Optional[str] = Field(None, description="e.g., Stays Small, Spreading, Multiplying")
+    symptom_description: Optional[str] = Field(None, description="Patient's description of this symptom")
     triggers: Optional[str] = Field(None, description="JSON list or string of aggravating triggers")
     relievers: Optional[str] = Field(None, description="JSON list or string of relieving factors")
     daily_limitations: Optional[str] = Field(None, description="JSON list or string of daily functional limitations")

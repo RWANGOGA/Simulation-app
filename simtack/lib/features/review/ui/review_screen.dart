@@ -85,6 +85,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           direction: point.direction,
           depth: point.depth,
           expansionBehavior: point.expansionBehavior,
+          symptomDescription: point.symptomDescription,
           triggers: point.triggers,
           relievers: point.relievers,
           dailyLimitations: point.dailyLimitations,

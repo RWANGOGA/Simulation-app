@@ -65,6 +65,45 @@ void main() {
       );
     });
 
+    test('round-trips demographics and complete point details', () {
+      final original = {
+        'c': 'P-COMPLETE',
+        'd': {
+          'a': 41,
+          'g': 'Female',
+          'w': 82.0,
+          'h': 160.0,
+          'n': 'Amina Nakato',
+          'b': '1985-04-03',
+          'p': '+256700000000',
+          'x': 'Kampala',
+          'k': 'Joan Nakato',
+          'j': '+256700000001',
+          'o': 'Kampala Hospital',
+        },
+        'p': [
+          {
+            'r': 'Chest / Heart',
+            's': 7,
+            'y': 'Crushing',
+            'd': 'Towards Back',
+            'h': 'Deep',
+            'b': 'Spreading',
+            'n': 'Pain worsens after walking',
+            'w': ['Walking'],
+            'l': ['Rest'],
+            'f': ['Climbing stairs'],
+            'q': {'When did it start?': 'This morning'},
+          },
+        ],
+      };
+
+      expect(
+        decodePassportRecord(encodePassportRecord(original)),
+        original,
+      );
+    });
+
     test('is far smaller than the JSON it replaced', () {
       // This is the whole reason the format exists. The old JSON record was
       // readable but its field names and punctuation dominated the payload.
@@ -103,6 +142,20 @@ void main() {
       final legacyJson = Uint8List.fromList(utf8.encode(jsonEncode(original)));
 
       expect(decodePassportRecord(legacyJson), original);
+    });
+
+    test('reads compact version-two records already printed on cards', () {
+      final oldCompact = Uint8List.fromList([
+        2, // version
+        0, // flags
+        3, 0x4F, 0x4C, 0x44, // patient code "OLD"
+        0, // no points
+      ]);
+
+      expect(
+        decodePassportRecord(oldCompact),
+        {'c': 'OLD', 'p': <Map<String, dynamic>>[]},
+      );
     });
 
     test('writes the timestamp as two big-endian 32-bit words', () {

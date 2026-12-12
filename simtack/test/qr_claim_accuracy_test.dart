@@ -81,6 +81,57 @@ void main() {
       expect(openPassport(sealed, phrase).record?['c'], 'P-TEST1234');
     });
 
+    test('a complete single-point intake still fits in the offline passport',
+        () {
+      const phrase = 'ACDEFG';
+      final record = PassportRecord.fromResults(
+        patientCode: 'P-COMPLETE',
+        results: [
+          TriageResult(
+            id: 1,
+            bodyRegion: 'Chest / Heart',
+            painType: 'Crushing',
+            severity: 7,
+            direction: 'Towards Back',
+            depth: 'Deep',
+            expansionBehavior: 'Spreading',
+            symptomDescription: 'Pain worsens after walking',
+            triggers: const ['Walking'],
+            relievers: const ['Rest'],
+            dailyLimitations: const ['Climbing stairs'],
+            questionAnswers: const {'When did it start?': 'This morning'},
+            createdAt: DateTime.utc(2026, 12, 12),
+            patientAge: 41,
+            patientGender: 'Female',
+            patientWeight: 82,
+            patientHeight: 160,
+            patientName: 'Amina Nakato',
+            patientPhone: '+256700000000',
+            patientNextOfKinName: 'Joan Nakato',
+            patientNextOfKinPhone: '+256700000001',
+          ),
+        ],
+      );
+      final payload = passportPayloadFor(
+        record: record.toMap(),
+        phrase: phrase,
+        patientCode: 'P-COMPLETE',
+      );
+
+      expect(passportCarriesRecord(payload), isTrue);
+      final opened = openPassport(passportEnvelope(payload)!, phrase);
+      expect(opened.record?['d'], containsPair('n', 'Amina Nakato'));
+      expect(
+        opened.record?['p'][0],
+        containsPair('n', 'Pain worsens after walking'),
+      );
+      expect(
+        opened.record?['p'][0],
+        containsPair('q', {'When did it start?': 'This morning'}),
+      );
+      expect(payload.length, lessThanOrEqualTo(passportByteCeiling));
+    });
+
     test('only qr_passport.dart builds a passport link', () {
       // The two definitions that lived here before (one in the success screen,
       // one hardcoded to GitHub Pages in the patient overview) are what let a
