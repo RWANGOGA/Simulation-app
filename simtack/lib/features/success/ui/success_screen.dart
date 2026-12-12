@@ -59,6 +59,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
   /// into local storage. A station reads it off the card.
   late final String _passportPhrase;
   late final String _passportData;
+  late final String? _passportTier;
 
   String get _reportUrl => passportPayload(widget.patientId);
 
@@ -70,6 +71,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
       patientCode: widget.patientId,
       results: widget.allResults,
     );
+    _passportTier = record.tier;
     _passportData = passportPayloadFor(
       record: record.toMap(),
       phrase: _passportPhrase,
@@ -114,7 +116,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 pw.SizedBox(height: 8),
                 pw.Text('Patient passport · ${widget.patientId}'),
                 pw.SizedBox(height: 20),
-                pw.Image(image, width: 420),
+                pw.Image(image, width: 300),
                 pw.SizedBox(height: 12),
                 pw.Text(t.showQrToHealthWorkerHint,
                     textAlign: pw.TextAlign.center),
@@ -436,8 +438,20 @@ class _SuccessScreenState extends State<SuccessScreen> {
     // The same cut-offs the risk engine and every practitioner screen use.
     final (highBand, mediumBand) = riskBands;
     final isHighRisk = hasScore && riskScore >= highBand;
-    final riskColor =
-        isHighRisk ? AppAccent.danger(context) : AppAccent.success(context);
+    final riskColor = !hasScore
+        ? AppAccent.info(context)
+        : riskScore >= highBand
+            ? AppAccent.danger(context)
+            : riskScore >= mediumBand
+                ? AppAccent.warning(context)
+                : AppAccent.success(context);
+    final riskTint = !hasScore
+        ? AppAccent.infoTint(context)
+        : riskScore >= highBand
+            ? AppAccent.dangerTint(context)
+            : riskScore >= mediumBand
+                ? AppAccent.warningTint(context)
+                : AppAccent.successTint(context);
     // worst.riskLevel already reads "HIGH RISK"/"MEDIUM RISK"/"LOW RISK" —
     // build the localized level word from the same thresholds directly
     // rather than appending another translated "Risk" onto that string.
@@ -451,6 +465,9 @@ class _SuccessScreenState extends State<SuccessScreen> {
     final riskLabel = hasScore
         ? '$riskWord (${(riskScore * 100).toInt()}%)'
         : t.riskAssessmentPendingLabel;
+    final tierColor = _passportTier == null
+        ? null
+        : AppAccent.triageTier(context, _passportTier!);
 
     return Scaffold(
       backgroundColor: AppPalette.scaffold(context),
@@ -531,110 +548,188 @@ class _SuccessScreenState extends State<SuccessScreen> {
                   padding: const EdgeInsets.all(20),
                   borderColor: AppAccent.primary(context),
                   borderWidth: 2,
-                  child: Column(
+                  child: Stack(
+                    fit: StackFit.passthrough,
                     children: [
-                      Text(t.qrPassportLabel,
-                          style: TextStyle(
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Center(
+                            child: Transform.rotate(
+                              angle: -0.3,
+                              child: Transform.scale(
+                                scale: 1.3,
+                                child: Text(
+                                  'SIMTACK',
+                                  key: const Key('passport_watermark'),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppPalette.textPrimary(context)
+                                            .withOpacity(0.055),
+                                        letterSpacing: 8,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Column(
+                        children: [
+                          Text(
+                            t.qrPassportLabel,
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                               color: AppAccent.primary(context),
-                              letterSpacing: 1)),
-                      const SizedBox(height: 12),
-                      QrImageView(
-                        data: _passportData,
-                        version: QrVersions.auto,
-                        size: 280.0,
-                        // A fixed high-contrast pair and level Q keep the
-                        // symbol scannable in dark mode and leave 25% of the
-                        // code recoverable under the centred logo.
-                        backgroundColor: Colors.white,
-                        errorCorrectionLevel: QrErrorCorrectLevel.Q,
-                        eyeStyle: const QrEyeStyle(
-                          eyeShape: QrEyeShape.square,
-                          color: Colors.black,
-                        ),
-                        dataModuleStyle: const QrDataModuleStyle(
-                          dataModuleShape: QrDataModuleShape.square,
-                          color: Colors.black,
-                        ),
-                        embeddedImage: const AssetImage(
-                          'assets/branding/simtack_qr_logo.png',
-                        ),
-                        embeddedImageStyle: const QrEmbeddedImageStyle(
-                          size: Size(28, 28),
-                        ),
-                        // false: if the logo asset fails to decode the symbol is still
-                  // painted, just without the logo. true blanked the whole QR.
-                  embeddedImageEmitsError: false,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        t.showQrToHealthWorkerHint,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: AppAccent.primary(context),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // The printed key phrase, shown only when the bytes above
-                      // really are a passport. Deriving both the sentence and the
-                      // sentence's absence from the payload is what stops the
-                      // "encrypted" caption coming back on a plain URL.
-                      if (passportCarriesRecord(_passportData)) ...[
-                        SelectableText.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(
-                                text: '${t.qrPassportKeyLabel}: ',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
-                                        color: AppPalette.textMuted(context)),
-                              ),
-                              TextSpan(
-                                text: _passportPhrase,
-                                style: const TextStyle(
-                                  letterSpacing: 3,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
+                              letterSpacing: 1,
+                            ),
                           ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          t.qrPassportKeyHint,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: AppPalette.textMuted(context)),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          t.qrOfflineFallbackHint,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(color: AppPalette.textMuted(context)),
-                        ),
-                        const SizedBox(height: 8),
-                      ],
-                      // Chosen from the payload, not written here, so the
-                      // sentence cannot outlive what the code actually does.
-                      Text(
-                          passportHint(
+                          const SizedBox(height: 12),
+                          QrImageView(
+                            data: _passportData,
+                            version: QrVersions.auto,
+                            size: 280.0,
+                            backgroundColor: Colors.white,
+                            errorCorrectionLevel: QrErrorCorrectLevel.Q,
+                            eyeStyle: const QrEyeStyle(
+                              eyeShape: QrEyeShape.square,
+                              color: Colors.black,
+                            ),
+                            dataModuleStyle: const QrDataModuleStyle(
+                              dataModuleShape: QrDataModuleShape.square,
+                              color: Colors.black,
+                            ),
+                            embeddedImage: const AssetImage(
+                              'assets/branding/simtack_qr_logo.png',
+                            ),
+                            embeddedImageStyle: const QrEmbeddedImageStyle(
+                              size: Size(28, 28),
+                            ),
+                            embeddedImageEmitsError: false,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            t.showQrToHealthWorkerHint,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                              color: AppAccent.primary(context),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Container(
+                            key: const Key('passport_risk_summary'),
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: riskTint,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.sm),
+                              border: Border.all(color: riskColor),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  isHighRisk ||
+                                          (hasScore &&
+                                              riskScore >= mediumBand)
+                                      ? Icons.warning_amber_rounded
+                                      : Icons.health_and_safety_outlined,
+                                  color: riskColor,
+                                  size: 20,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    t.aiAssessmentLabel(riskLabel),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: riskColor,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (_passportTier != null) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              'Triage category: $_passportTier',
+                              key: const Key('passport_triage_category'),
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: tierColor ??
+                                    AppPalette.textSecondary(context),
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 8),
+                          if (passportCarriesRecord(_passportData)) ...[
+                            SelectableText.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: '${t.qrPassportKeyLabel}: ',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.copyWith(
+                                          color: AppPalette.textMuted(context),
+                                        ),
+                                  ),
+                                  TextSpan(
+                                    text: _passportPhrase,
+                                    style: const TextStyle(
+                                      letterSpacing: 3,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              t.qrPassportKeyHint,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: AppPalette.textMuted(context),
+                                  ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              t.qrOfflineFallbackHint,
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
+                                    color: AppPalette.textMuted(context),
+                                  ),
+                            ),
+                            const SizedBox(height: 8),
+                          ],
+                          Text(
+                            passportHint(
                               payload: _passportData,
                               offlinePassport: t.qrOfflinePassportHint,
-                              needsInternet: t.qrNeedsInternetHint),
-                          style: TextStyle(
+                              needsInternet: t.qrNeedsInternetHint,
+                            ),
+                            style: TextStyle(
                               fontSize: 11,
-                              color: AppPalette.textMuted(context))),
+                              color: AppPalette.textMuted(context),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -649,31 +744,6 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 _escalationBanner(t, escalation),
                 const SizedBox(height: 16),
               ],
-
-              // Risk Summary
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                    color: riskColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(AppRadius.sm)),
-                child: Row(
-                  children: [
-                    Icon(
-                        isHighRisk
-                            ? Icons.warning_amber_rounded
-                            : Icons.check_circle_outline,
-                        color: riskColor,
-                        size: 20),
-                    const SizedBox(width: 8),
-                    Text(t.aiAssessmentLabel(riskLabel),
-                        style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.bold,
-                            color: riskColor)),
-                  ],
-                ),
-              ),
 
               // "Why this score" — includes anatomical connectivity findings
               // (e.g. chest + left arm reported together) when relevant.

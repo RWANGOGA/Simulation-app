@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:simtack/core/network/api_client.dart';
 import 'package:simtack/core/offline/passport_record.dart';
 import 'package:simtack/core/offline/qr_passport.dart';
+import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/features/passport/ui/passport_unlock_screen.dart';
+import 'package:simtack/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('a generic scanner link unlocks locally with the printed phrase',
@@ -100,6 +102,8 @@ void main() {
           relievers: const ['Rest'],
           dailyLimitations: const ['Climbing stairs'],
           questionAnswers: const {'When did it start?': 'This morning'},
+          riskScore: 0.72,
+          tier: const TriageTier(tier: 'orange'),
           patientAge: 41,
           patientGender: 'Female',
           patientWeight: 82,
@@ -113,11 +117,39 @@ void main() {
     );
 
     await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('en'),
       home: PassportUnlockScreen(payload: passportLink(record.seal(phrase))),
     ));
     await tester.enterText(find.byType(TextField), phrase);
     await tester.tap(find.text('Show patient record'));
     await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('passport_record_watermark')), findsOneWidget);
+    final category = tester.widget<Text>(
+      find.text('Triage category: orange'),
+    );
+    expect(category.style?.color, AppAccent.triageTierOn(
+      Brightness.light,
+      'orange',
+    ));
+    final scoreText = find.descendant(
+      of: find.byKey(const Key('passport_risk_summary')),
+      matching: find.textContaining('72%'),
+    );
+    expect(scoreText, findsOneWidget);
+    expect(
+      tester.widget<Text>(scoreText).style?.color,
+      AppAccent.dangerOn(Brightness.light),
+    );
+    final scoreSummary = tester.widget<Container>(
+      find.byKey(const Key('passport_risk_summary')),
+    );
+    expect(
+      (scoreSummary.decoration! as BoxDecoration).border!.top.color,
+      AppAccent.dangerOn(Brightness.light),
+    );
 
     for (final content in const [
       'Name: Amina Nakato',
