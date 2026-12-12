@@ -18,6 +18,7 @@ import '../../../core/network/api_client.dart';
 import '../../../core/offline/passport_cipher.dart';
 import '../../../core/offline/passport_record.dart';
 import '../../../core/offline/qr_passport.dart';
+import '../../dashboard/ui/session_format.dart' show riskBands;
 import '../../history/ui/patient_history_screen.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import '../../../core/theme/app_page_route.dart';
@@ -432,7 +433,9 @@ class _SuccessScreenState extends State<SuccessScreen> {
     final worst = widget.worstResult;
     final riskScore = worst.riskScore;
     final hasScore = riskScore != null;
-    final isHighRisk = hasScore && riskScore >= 0.7;
+    // The same cut-offs the risk engine and every practitioner screen use.
+    final (highBand, mediumBand) = riskBands;
+    final isHighRisk = hasScore && riskScore >= highBand;
     final riskColor =
         isHighRisk ? AppAccent.danger(context) : AppAccent.success(context);
     // worst.riskLevel already reads "HIGH RISK"/"MEDIUM RISK"/"LOW RISK" —
@@ -440,9 +443,9 @@ class _SuccessScreenState extends State<SuccessScreen> {
     // rather than appending another translated "Risk" onto that string.
     final riskWord = !hasScore
         ? null
-        : riskScore >= 0.7
+        : riskScore >= highBand
             ? t.statHighRiskLabel
-            : riskScore >= 0.4
+            : riskScore >= mediumBand
                 ? t.statMediumRiskLabel
                 : t.statLowRiskLabel;
     final riskLabel = hasScore

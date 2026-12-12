@@ -144,6 +144,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       '${d.day.toString().padLeft(2, '0')}';
 
   Future<void> _register() async {
+    // onFieldSubmitted also lands here: Enter during a request must not submit
+    // a second registration.
+    if (_isLoading) return;
     setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
 
@@ -213,6 +216,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
     } on ApiException catch (e) {
       if (mounted) setState(() => _errorMessage = e.message);
+    } catch (e) {
+      debugPrint('Registration failed: $e');
+      if (mounted) {
+        setState(() => _errorMessage =
+            'Could not create the account. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
