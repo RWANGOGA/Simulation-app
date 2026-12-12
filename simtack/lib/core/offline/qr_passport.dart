@@ -42,6 +42,9 @@ const String passportRouteMarker = '#/p/';
 /// The longer route printed by earlier builds.
 const String legacyPassportRouteMarker = '#/passport/';
 
+/// Marker for a report link that points to a server-held visit.
+const String reportRouteMarker = '#/report/';
+
 /// Builds the QR payload for a sealed visit.
 ///
 /// A plain `ABP1:` string is only meaningful to this app's own scanner. A
@@ -169,7 +172,7 @@ String get reportBaseUrl {
 /// be set wrongly, which is exactly how "no internet required" survived on a
 /// plain URL.
 String passportPayload(String patientCode) =>
-    '$reportBaseUrl#/report/$patientCode';
+    '$reportBaseUrl$reportRouteMarker$patientCode';
 
 /// The payload for one finished visit: the encrypted record when it fits the
 /// symbol, the report link when it does not.
