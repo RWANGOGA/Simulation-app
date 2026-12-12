@@ -401,6 +401,11 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                   border: Border.all(color: GhColors.border(context)),
                 ),
                 child: QrImageView(
+                  // QrImageView keeps its data private, so the payload is also
+                  // the key: a test (and a rebuild) can tell which bytes are
+                  // on screen.
+                  key: ValueKey<String>(
+                      _offlineData ?? passportPayload(_enteredCode)),
                   data: _offlineData ?? passportPayload(_enteredCode),
                   version: QrVersions.auto,
                   size: 200,

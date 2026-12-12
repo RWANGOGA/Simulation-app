@@ -16,12 +16,15 @@ Widget _wrap(Widget child) => MaterialApp(
       home: child,
     );
 
-String _qrData(WidgetTester tester) => tester
-    .widget<QrImageView>(find.descendant(
-      of: find.byKey(const Key('qr_code_display')),
-      matching: find.byType(QrImageView),
-    ))
-    .data!;
+/// The payload on screen. `QrImageView` has no public `data` getter, so the
+/// pane keys the widget by the exact string it draws.
+String _qrData(WidgetTester tester) {
+  final widget = tester.widget<QrImageView>(find.descendant(
+    of: find.byKey(const Key('qr_code_display')),
+    matching: find.byType(QrImageView),
+  ));
+  return (widget.key! as ValueKey<String>).value;
+}
 
 void main() {
   setUp(() async {
