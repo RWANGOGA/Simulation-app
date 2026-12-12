@@ -108,7 +108,10 @@ class PassportRecord {
       patientCode: patientCode,
       visitId: first.visitId,
       createdAt: first.createdAt.toUtc().toIso8601String(),
-      riskScore: worstScore,
+      // Two decimals is what every screen shows. Unrounded, a score such as
+      // 0.7166666666666667 cost 18 bytes of the QR budget for digits no one
+      // ever reads.
+      riskScore: (worstScore * 100).round() / 100,
       tier: worstTier,
       escalationLevel: flag?.level,
       escalationAction: flag?.action,
@@ -172,5 +175,22 @@ class PassportRecord {
   /// QR payload. Wrapping them in the scannable web link is the job of
   /// [passportPayloadFor], so tests of the cipher can work on the envelope
   /// alone and the success screen decides the printed shape once.
+  /// The red-flag instruction as a sentence a station can act on, or null.
+  ///
+  /// The action was always sealed into the card but neither reader showed it,
+  /// so the one line a clinic most needs from an emergency card was dropped on
+  /// the floor. Server codes are spelled out; any other text (older servers,
+  /// the offline risk engine) is shown as written rather than hidden.
+  String? get escalationInstruction {
+    final action = escalationAction?.trim();
+    if (action == null || action.isEmpty) return null;
+    return switch (action) {
+      'seek_emergency_care' => 'Seek emergency care now',
+      'seek_urgent_care' => 'Seek urgent care today',
+      'routine_review' => 'Routine review',
+      _ => action,
+    };
+  }
+
   String seal(String phrase) => sealPassport(toMap(), phrase);
 }

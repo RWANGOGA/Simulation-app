@@ -137,14 +137,18 @@ class _PractitionerDashboardScreenState
   }
 
   Future<void> _scanQr() async {
-    final code = await Navigator.of(context).push(
+    // The scanner pops a QrScanResult (code + any record decrypted from the
+    // card). This used to cast it `as String?`, which threw a TypeError on
+    // every successful scan, so the dashboard's scan button never opened a
+    // report.
+    final result = await Navigator.of(context).push<QrScanResult>(
       AppPageRoute(builder: (_) => const QrScanScreen()),
-    ) as String?;
-    if (code == null || !mounted) return;
+    );
+    if (result == null || !mounted) return;
     await Navigator.of(context).push(
       AppPageRoute(
-        builder: (_) =>
-            ClinicalReportScreen(patientId: code, practitionerMode: true),
+        builder: (_) => ClinicalReportScreen(
+            patientId: result.code, practitionerMode: true),
       ),
     );
     _loadData();

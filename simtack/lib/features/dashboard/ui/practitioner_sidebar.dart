@@ -433,14 +433,16 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
   }
 
   Future<void> _scanQR(BuildContext context) async {
-    final code = await Navigator.of(context).push<String>(
+    // QrScanScreen pops a QrScanResult. Typing this route as <String> made the
+    // pop throw ("QrScanResult is not a subtype of String?") on every scan.
+    final result = await Navigator.of(context).push<QrScanResult>(
       AppPageRoute(builder: (_) => const QrScanScreen()),
     );
-    if (code == null || !context.mounted) return;
+    if (result == null || !context.mounted) return;
     await Navigator.of(context).push(
       AppPageRoute(
         builder: (_) => ClinicalReportScreen(
-          patientId: code,
+          patientId: result.code,
           practitionerMode: true,
         ),
       ),

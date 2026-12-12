@@ -9,7 +9,7 @@
 /// availability or confidentiality without going through this file first.
 library;
 
-import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode;
+import 'package:flutter/foundation.dart' show kIsWeb, kDebugMode, debugPrint;
 
 import 'passport_cipher.dart';
 
@@ -165,7 +165,11 @@ String passportPayloadFor({
   final String sealed;
   try {
     sealed = sealPassport(record, phrase);
-  } catch (_) {
+  } catch (error, stack) {
+    // Logged because a silent fallback is how the dart2js Uint64 bug hid: the
+    // card quietly became an internet-only link and nobody saw why.
+    debugPrint('passportPayloadFor: sealing failed, printing report link '
+        'instead: $error\n$stack');
     // A record this build cannot encode must degrade to the pointer, not take
     // the success screen down with it. Catching only FormatException was not
     // enough: the codec called a 64-bit typed-data accessor that dart2js
@@ -175,6 +179,8 @@ String passportPayloadFor({
   }
   final link = passportLink(sealed);
   if (link.length > passportByteCeiling) {
+    debugPrint('passportPayloadFor: sealed link is ${link.length} bytes '
+        '(ceiling $passportByteCeiling), printing report link instead');
     // Too much clinical record for one readable symbol. Falling back is visible
     // to the patient because the hint under the code is derived from whatever
     // this returns, so the card cannot promise offline reading it cannot do.

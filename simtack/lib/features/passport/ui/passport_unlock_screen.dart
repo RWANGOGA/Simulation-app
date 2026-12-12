@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../../core/offline/passport_cipher.dart';
+import '../../../core/offline/passport_phrase_input.dart';
 import '../../../core/offline/passport_record.dart';
 import '../../../core/offline/qr_passport.dart';
 import '../../../core/theme/app_accent.dart';
@@ -33,6 +33,11 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
   PassportRecord? _record;
   PassportFailure? _failure;
 
+  /// True while the phrase is being checked. Key stretching runs 20 000 PBKDF2
+  /// rounds on the UI thread (compute() is synchronous on the web, so an
+  /// isolate would not help there); without this the button simply froze.
+  bool _busy = false;
+
   @override
   void dispose() {
     _phrase.dispose();
@@ -40,14 +45,21 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
     super.dispose();
   }
 
-  void _open() {
+  Future<void> _open() async {
+    if (_busy) return;
     final envelope = passportEnvelope(_payload);
     if (envelope == null) {
       setState(() => _failure = PassportFailure.notAPassport);
       return;
     }
+    // Paint "Unlocking…" before the expensive, synchronous key derivation.
+    setState(() => _busy = true);
+    await WidgetsBinding.instance.endOfFrame;
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
     final result = openPassport(envelope, _phrase.text);
     setState(() {
+      _busy = false;
       _record = result.isOpened ? PassportRecord.fromMap(result.record!) : null;
       _failure = result.failure;
     });
@@ -168,10 +180,7 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
             enableSuggestions: false,
             textCapitalization: TextCapitalization.characters,
             maxLength: passportPhraseLength,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(passportPhraseLength),
-              FilteringTextInputFormatter.allow(RegExp(r'[A-Z]')),
-            ],
+            inputFormatters: passportPhraseInputFormatters,
             decoration: InputDecoration(
               labelText: 'Unlock phrase',
               border: const OutlineInputBorder(),
@@ -182,8 +191,8 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: _open,
-            child: const Text('Show patient record'),
+            onPressed: _busy ? null : _open,
+            child: Text(_busy ? 'Unlocking…' : 'Show patient record'),
           ),
         ],
       ));
@@ -220,6 +229,14 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
           if (record.escalationLevel != null)
             Text('Red flag: ${record.escalationLevel}',
                 style: TextStyle(color: AppPalette.textSecondary(context))),
+          if (record.escalationInstruction != null)
+            Text(
+              'Action: ${record.escalationInstruction}',
+              style: TextStyle(
+                color: AppAccent.danger(context),
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           const SizedBox(height: 16),
           for (final point in record.points)
             Padding(

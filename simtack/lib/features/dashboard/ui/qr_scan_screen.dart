@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../../core/offline/passport_cipher.dart';
+import '../../../core/offline/passport_phrase_input.dart';
 import '../../../core/offline/passport_record.dart';
 import '../../../core/offline/qr_passport.dart';
 import '../../../core/theme/github_palette.dart';
@@ -345,15 +345,25 @@ class _PassportPhraseSheetState extends State<_PassportPhraseSheet> {
   String? _code;
   PassportFailure? _failure;
 
+  /// See PassportUnlockScreen._busy: the key derivation is synchronous and
+  /// takes long enough on the web that the sheet looked frozen without it.
+  bool _busy = false;
+
   @override
   void dispose() {
     _phrase.dispose();
     super.dispose();
   }
 
-  void _tryOpen() {
+  Future<void> _tryOpen() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    await WidgetsBinding.instance.endOfFrame;
+    await Future<void>.delayed(Duration.zero);
+    if (!mounted) return;
     final outcome = QrScanScreen.openScanned(widget.payload, _phrase.text);
     setState(() {
+      _busy = false;
       _record = outcome.record;
       _code = outcome.code;
       _failure = outcome.failure;
@@ -408,10 +418,7 @@ class _PassportPhraseSheetState extends State<_PassportPhraseSheet> {
             enableSuggestions: false,
             textCapitalization: TextCapitalization.characters,
             maxLength: passportPhraseLength,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(passportPhraseLength),
-              FilteringTextInputFormatter.allow(RegExp(r'[A-Z]')),
-            ],
+            inputFormatters: passportPhraseInputFormatters,
             decoration: InputDecoration(
               labelText: 'Unlock phrase',
               border: const OutlineInputBorder(),
@@ -429,8 +436,8 @@ class _PassportPhraseSheetState extends State<_PassportPhraseSheet> {
               ),
               const Spacer(),
               FilledButton(
-                onPressed: _tryOpen,
-                child: const Text('Open passport'),
+                onPressed: _busy ? null : _tryOpen,
+                child: Text(_busy ? 'Unlocking…' : 'Open passport'),
               ),
             ],
           ),
@@ -455,6 +462,14 @@ class _PassportPhraseSheetState extends State<_PassportPhraseSheet> {
                 style: theme.textTheme.bodyMedium),
           if (record.escalationLevel != null)
             Text('Red flag: ${record.escalationLevel}', style: bodySmall),
+          if (record.escalationInstruction != null)
+            Text(
+              'Action: ${record.escalationInstruction}',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           const SizedBox(height: 12),
           for (final point in record.points)
             Padding(

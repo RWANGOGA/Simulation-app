@@ -192,6 +192,11 @@ class _AtomyBridgeAppState extends State<AtomyBridgeApp> {
   /// from anywhere once a session can no longer be refreshed.
   final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 
+  /// A `#/report/<code>` link opened while a practitioner is signed in. The
+  /// dashboard is still the home screen, so the report is pushed on top of it
+  /// once — build() runs again on every theme or text-size change.
+  bool _reportDeepLinkHandled = false;
+
   @override
   void initState() {
     super.initState();
@@ -257,6 +262,27 @@ class _AtomyBridgeAppState extends State<AtomyBridgeApp> {
     // A deep-linked report is next. Otherwise: the language & consent
     // screen (blueprint §1) gates the patient flow until accepted once,
     // then every later launch skips straight to Welcome.
+    // A signed-in practitioner who opens a scanned report link used to land on
+    // the dashboard with the patient code thrown away, because the logged-in
+    // branch below is checked first. Keep the dashboard as home (so back still
+    // works) and open the report above it.
+    if (reportPatientId != null &&
+        reportPatientId.isNotEmpty &&
+        widget.isDoctorLoggedIn &&
+        widget.passportPayload == null &&
+        !_reportDeepLinkHandled) {
+      _reportDeepLinkHandled = true;
+      final code = reportPatientId;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _navigatorKey.currentState?.push(
+          AppPageRoute(
+            builder: (_) =>
+                ClinicalReportScreen(patientId: code, practitionerMode: true),
+          ),
+        );
+      });
+    }
+
     final Widget initialScreen = widget.passportPayload != null
         ? PassportUnlockScreen(payload: widget.passportPayload!)
         : (widget.isDoctorLoggedIn || isDashboardFromUrl

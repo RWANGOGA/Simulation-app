@@ -55,6 +55,32 @@ const List<String> passportRegionCodes = [
   'Joint (Knee)',
   'Flank / Kidney',
   'Head',
+  // Names the 3D atlas emits (web/anatomy3d/region-map.js). Before these were
+  // listed, each limb tap was escaped as 12–18 bytes of text, so a visit with
+  // four or five limb points overran passportByteCeiling and silently fell
+  // back to the internet-only report link. Appended, never inserted: indexes
+  // above are already on printed cards.
+  'Left Shoulder',
+  'Right Shoulder',
+  'Left Armpit',
+  'Right Armpit',
+  'Left Elbow',
+  'Right Elbow',
+  'Left Wrist',
+  'Right Wrist',
+  'Left Hand',
+  'Right Hand',
+  'Hips / Groin',
+  'Left Thigh',
+  'Right Thigh',
+  'Left Knee',
+  'Right Knee',
+  'Left Shin / Calf',
+  'Right Shin / Calf',
+  'Left Ankle',
+  'Right Ankle',
+  'Left Foot',
+  'Right Foot',
 ];
 
 /// Pain types offered by the pain-details screen, in display order. The
