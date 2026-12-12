@@ -52,6 +52,9 @@ class _ReviewScreenState extends State<ReviewScreen> {
   }
 
   Future<void> _submitToDoctor() async {
+    // A second tap while the first is still writing would record every point
+    // again under a new visit id: two visits for one patient.
+    if (_isSubmitting) return;
     HapticFeedback.heavyImpact();
     setState(() => _isSubmitting = true);
 

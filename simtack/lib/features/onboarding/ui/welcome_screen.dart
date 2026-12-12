@@ -99,7 +99,12 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
   Future<void> _loadDrafts() async {
     final drafts = await DraftStorage.loadAll();
-    if (mounted) setState(() => _drafts = drafts);
+    // A draft with no pain points has nothing to resume, and the subtitle and
+    // the picker both read the first point.
+    if (mounted) {
+      setState(() =>
+          _drafts = drafts.where((d) => d.painPoints.isNotEmpty).toList());
+    }
   }
 
   void _resumeDraft(TriageDraft draft) {

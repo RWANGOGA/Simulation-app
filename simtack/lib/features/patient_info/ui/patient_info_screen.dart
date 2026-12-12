@@ -159,6 +159,10 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                         suffix: t.yearsSuffix,
                         min: 0,
                         max: 120,
+                        // Age is stored as an int. "25.5" used to pass the
+                        // validator and then throw in int.parse, which showed
+                        // the misleading "could not be saved" message.
+                        integer: true,
                       ),
                       const SizedBox(height: 16),
                       _buildNumberField(
@@ -386,11 +390,15 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
     required String suffix,
     required num min,
     required num max,
+    bool integer = false,
   }) {
     return TextFormField(
       controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+      keyboardType: TextInputType.numberWithOptions(decimal: !integer),
+      inputFormatters: [
+        FilteringTextInputFormatter.allow(
+            RegExp(integer ? r'[0-9]' : r'[0-9.]')),
+      ],
       decoration: InputDecoration(
         labelText: label,
         suffixText: suffix,
@@ -404,7 +412,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
       validator: (value) {
         final t = AppLocalizations.of(context)!;
         if (value == null || value.isEmpty) return t.fieldRequiredError(label);
-        final parsed = num.tryParse(value);
+        final parsed = integer ? int.tryParse(value) : num.tryParse(value);
         if (parsed == null) return t.enterValidNumberError;
         if (parsed < min || parsed > max) {
           return t.fieldRangeError(label, '$min', '$max');
@@ -415,6 +423,9 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
   }
 
   Future<void> _onContinue() async {
+    // A second Enter press or tap while the first is writing would create a
+    // second patient with a second code.
+    if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
 
     setState(() {

@@ -38,6 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
 
   Future<void> _login() async {
+    // The password field's onSubmitted calls this too, so Enter during a
+    // request must not start a second sign-in.
+    if (_isLoading) return;
     final email = _emailController.text.trim();
     final password = _passwordController.text;
 
@@ -65,7 +68,16 @@ class _LoginScreenState extends State<LoginScreen> {
         AppPageRoute(builder: (_) => const PractitionerDashboardScreen()),
       );
     } on ApiException catch (e) {
-      setState(() => _errorMessage = e.message);
+      if (mounted) setState(() => _errorMessage = e.message);
+    } catch (e) {
+      // A dropped connection or an unreadable reply is not an ApiException.
+      // Letting it escape left the form silent: the spinner stopped and
+      // nothing said why.
+      debugPrint('Sign-in failed: $e');
+      if (mounted) {
+        setState(() => _errorMessage =
+            'Could not sign in. Check your connection and try again.');
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

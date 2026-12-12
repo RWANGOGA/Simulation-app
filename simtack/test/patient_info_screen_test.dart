@@ -128,4 +128,38 @@ void main() {
           reason: 'the record was stored, so the flow must move on');
     });
   });
+
+  group('age is a whole number', () {
+    testWidgets('a decimal point cannot be typed into the age field',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_wrap(const PatientInfoScreen()));
+      await tester.pumpAndSettle();
+
+      // 25.5 used to pass validation and then throw in int.parse, which the
+      // screen reported as "could not be saved on this device".
+      await tester.enterText(find.byType(TextFormField).at(0), '25.5');
+      await tester.pump();
+
+      final age = tester
+          .widget<TextFormField>(find.byType(TextFormField).at(0))
+          .controller!
+          .text;
+      expect(age, '255');
+      expect(age.contains('.'), isFalse);
+    });
+
+    testWidgets('weight still accepts a decimal', (WidgetTester tester) async {
+      await tester.pumpWidget(_wrap(const PatientInfoScreen()));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byType(TextFormField).at(1), '62.5');
+      await tester.pump();
+
+      final weight = tester
+          .widget<TextFormField>(find.byType(TextFormField).at(1))
+          .controller!
+          .text;
+      expect(weight, '62.5');
+    });
+  });
 }

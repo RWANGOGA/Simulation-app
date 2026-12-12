@@ -880,6 +880,15 @@ authoring environment and are confirmed only by the CI run on `main`.
 
 ### December 2026
 
+- **Patient-side audit** — read the patient-info form, review, success, login,
+  register, profile, welcome and the triage flow. Fixed: age accepted `25.5` and
+  then failed with a misleading "could not be saved" (now whole numbers only);
+  Enter or a double tap could submit twice — a second patient, a second visit, a
+  second sign-in or registration (re-entry guards on patient info, review, login,
+  register); login and register swallowed non-server errors silently (now a
+  message); the success screen used its own 0.7/0.4 risk cut-offs (now shared);
+  a saved draft with no pain points could crash the welcome screen. The body map
+  and pain-detail screens had no async or parsing hazards. *Unverified.*
 - **Offline card from the patient overview** — practitioners can seal a patient's
   latest on-device visit into an encrypted QR with a fresh phrase.
   `patient_overview_pane.dart`, `test/overview_offline_card_test.dart`.
@@ -902,8 +911,7 @@ authoring environment and are confirmed only by the CI run on `main`.
 
 ### Still to do
 
-Audit of the remaining patient-side screens, Luganda/Swahili overflow and screen
-reader labels, backend rate limiting and admin-action tests, offline sync
+Luganda/Swahili overflow and screen reader labels, backend rate limiting and admin-action tests, offline sync
 conflict tests, hosting the web scanner decoder over HTTPS, and moving the last
 inline font sizes and radii onto theme tokens.
 
