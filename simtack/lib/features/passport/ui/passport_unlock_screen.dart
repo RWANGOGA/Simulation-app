@@ -8,6 +8,8 @@ import '../../../core/theme/app_accent.dart';
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_page.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../dashboard/ui/session_format.dart' show riskBands;
 
 /// The page a generic QR scanner opens.
 ///
@@ -228,137 +230,238 @@ class _PassportUnlockScreenState extends State<PassportUnlockScreen> {
       ));
 
   Widget _recordView(BuildContext context, PassportRecord record) =>
-      SingleChildScrollView(
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+      Stack(
         children: [
-          Row(
-            children: [
-              Icon(Icons.verified_user_outlined,
-                  color: AppAccent.success(context)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Patient record — opened offline',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: AppPalette.textPrimary(context),
-                      ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Center(
+                child: Transform.rotate(
+                  angle: -0.3,
+                  child: Text(
+                    'SIMTACK',
+                    key: const Key('passport_record_watermark'),
+                    style: TextStyle(
+                      fontSize: 44,
+                      fontWeight: FontWeight.bold,
+                      color: AppPalette.textPrimary(context).withOpacity(0.055),
+                      letterSpacing: 8,
+                    ),
+                  ),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Patient ${record.patientCode}',
-            style: TextStyle(color: AppPalette.textPrimary(context)),
-          ),
-          if (record.patientName != null ||
-              record.patientDateOfBirth != null ||
-              record.patientAge != null ||
-              record.patientGender != null ||
-              record.patientWeight != null ||
-              record.patientHeight != null ||
-              record.patientPhone != null ||
-              record.patientAddress != null ||
-              record.patientNextOfKinName != null ||
-              record.patientNextOfKinPhone != null ||
-              record.patientHospitalName != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Patient details',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppPalette.textPrimary(context),
-                    fontWeight: FontWeight.bold,
-                  ),
             ),
-            if (record.patientName != null)
-              _detail(context, 'Name', record.patientName!),
-            if (record.patientDateOfBirth != null)
-              _detail(context, 'Date of birth', record.patientDateOfBirth!),
-            if (record.patientAge != null)
-              _detail(context, 'Age', '${record.patientAge}'),
-            if (record.patientGender != null)
-              _detail(context, 'Gender', record.patientGender!),
-            if (record.patientWeight != null)
-              _detail(context, 'Weight', '${record.patientWeight} kg'),
-            if (record.patientHeight != null)
-              _detail(context, 'Height', '${record.patientHeight} cm'),
-            if (record.patientPhone != null)
-              _detail(context, 'Phone', record.patientPhone!),
-            if (record.patientAddress != null)
-              _detail(context, 'Address', record.patientAddress!),
-            if (record.patientNextOfKinName != null)
-              _detail(context, 'Next of kin', record.patientNextOfKinName!),
-            if (record.patientNextOfKinPhone != null)
-              _detail(
-                  context, 'Next of kin phone', record.patientNextOfKinPhone!),
-            if (record.patientHospitalName != null)
-              _detail(context, 'Hospital', record.patientHospitalName!),
-          ],
-          if (record.tier != null)
-            Text('Triage category: ${record.tier}',
-                style: TextStyle(color: AppPalette.textSecondary(context))),
-          if (record.riskScore != null)
-            _detail(context, 'Risk score', '${record.riskScore}'),
-          if (record.createdAt != null)
-            _detail(context, 'Recorded', record.createdAt!),
-          if (record.visitId != null)
-            _detail(context, 'Visit ID', record.visitId!),
-          if (record.escalationLevel != null)
-            Text('Red flag: ${record.escalationLevel}',
-                style: TextStyle(color: AppPalette.textSecondary(context))),
-          if (record.escalationInstruction != null)
-            Text(
-              'Action: ${record.escalationInstruction}',
+          ),
+          SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      Icons.verified_user_outlined,
+                      color: AppAccent.success(context),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Patient record — opened offline',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  color: AppPalette.textPrimary(context),
+                                ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Patient ${record.patientCode}',
+                  style: TextStyle(color: AppPalette.textPrimary(context)),
+                ),
+                if (record.patientName != null ||
+                    record.patientDateOfBirth != null ||
+                    record.patientAge != null ||
+                    record.patientGender != null ||
+                    record.patientWeight != null ||
+                    record.patientHeight != null ||
+                    record.patientPhone != null ||
+                    record.patientAddress != null ||
+                    record.patientNextOfKinName != null ||
+                    record.patientNextOfKinPhone != null ||
+                    record.patientHospitalName != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    'Patient details',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          color: AppPalette.textPrimary(context),
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  if (record.patientName != null)
+                    _detail(context, 'Name', record.patientName!),
+                  if (record.patientDateOfBirth != null)
+                    _detail(context, 'Date of birth', record.patientDateOfBirth!),
+                  if (record.patientAge != null)
+                    _detail(context, 'Age', '${record.patientAge}'),
+                  if (record.patientGender != null)
+                    _detail(context, 'Gender', record.patientGender!),
+                  if (record.patientWeight != null)
+                    _detail(context, 'Weight', '${record.patientWeight} kg'),
+                  if (record.patientHeight != null)
+                    _detail(context, 'Height', '${record.patientHeight} cm'),
+                  if (record.patientPhone != null)
+                    _detail(context, 'Phone', record.patientPhone!),
+                  if (record.patientAddress != null)
+                    _detail(context, 'Address', record.patientAddress!),
+                  if (record.patientNextOfKinName != null)
+                    _detail(context, 'Next of kin', record.patientNextOfKinName!),
+                  if (record.patientNextOfKinPhone != null)
+                    _detail(
+                      context,
+                      'Next of kin phone',
+                      record.patientNextOfKinPhone!,
+                    ),
+                  if (record.patientHospitalName != null)
+                    _detail(context, 'Hospital', record.patientHospitalName!),
+                ],
+                if (record.tier != null)
+                  Text(
+                    'Triage category: ${record.tier}',
+                    style: TextStyle(
+                      color: AppAccent.triageTier(context, record.tier!) ??
+                          AppPalette.textSecondary(context),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                if (record.riskScore != null)
+                  _riskSummary(context, record.riskScore!),
+                if (record.createdAt != null)
+                  _detail(context, 'Recorded', record.createdAt!),
+                if (record.visitId != null)
+                  _detail(context, 'Visit ID', record.visitId!),
+                if (record.escalationLevel != null)
+                  Text(
+                    'Red flag: ${record.escalationLevel}',
+                    style: TextStyle(color: AppPalette.textSecondary(context)),
+                  ),
+                if (record.escalationInstruction != null)
+                  Text(
+                    'Action: ${record.escalationInstruction}',
+                    style: TextStyle(
+                      color: AppAccent.danger(context),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                const SizedBox(height: 16),
+                for (final point in record.points) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 4),
+                    child: Text(
+                      '${point.bodyRegion} · ${point.severity}/10'
+                      '${point.painType.isEmpty ? '' : ' · ${point.painType}'}',
+                      style: TextStyle(
+                        color: AppPalette.textPrimary(context),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (point.tier != null)
+                    Text(
+                      'Point triage category: ${point.tier}',
+                      style: TextStyle(
+                        color: AppAccent.triageTier(context, point.tier!) ??
+                            AppPalette.textSecondary(context),
+                      ),
+                    ),
+                  if (point.direction != null)
+                    _detail(context, 'Direction', point.direction!),
+                  if (point.depth != null) _detail(context, 'Depth', point.depth!),
+                  if (point.expansionBehavior != null)
+                    _detail(context, 'Spread', point.expansionBehavior!),
+                  if (point.symptomDescription != null)
+                    _detail(context, 'Description', point.symptomDescription!),
+                  if (point.triggers.isNotEmpty)
+                    _detail(context, 'Worsened by', point.triggers.join(', ')),
+                  if (point.relievers.isNotEmpty)
+                    _detail(context, 'Relieved by', point.relievers.join(', ')),
+                  if (point.dailyLimitations.isNotEmpty)
+                    _detail(
+                      context,
+                      'Daily limitations',
+                      point.dailyLimitations.join(', '),
+                    ),
+                  for (final answer in point.questionAnswers.entries)
+                    _detail(context, answer.key, answer.value),
+                ],
+                const SizedBox(height: 20),
+                OutlinedButton(
+                  onPressed: () => setState(() {
+                    _record = null;
+                    _failure = null;
+                    _phrase.clear();
+                  }),
+                  child: const Text('Try another phrase'),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+
+  Widget _riskSummary(BuildContext context, double score) {
+    final t = AppLocalizations.of(context)!;
+    final (highBand, mediumBand) = riskBands;
+    final isHigh = score >= highBand;
+    final isMedium = score >= mediumBand && !isHigh;
+    final label = isHigh
+        ? t.statHighRiskLabel
+        : isMedium
+            ? t.statMediumRiskLabel
+            : t.statLowRiskLabel;
+    final color = isHigh
+        ? AppAccent.danger(context)
+        : isMedium
+            ? AppAccent.warning(context)
+            : AppAccent.success(context);
+    final tint = isHigh
+        ? AppAccent.dangerTint(context)
+        : isMedium
+            ? AppAccent.warningTint(context)
+            : AppAccent.successTint(context);
+
+    return Container(
+      key: const Key('passport_risk_summary'),
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: tint,
+        border: Border.all(color: color),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            isHigh
+                ? Icons.warning_amber_rounded
+                : Icons.health_and_safety_outlined,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              t.aiAssessmentLabel('$label (${(score * 100).toInt()}%)'),
               style: TextStyle(
-                color: AppAccent.danger(context),
+                color: color,
                 fontWeight: FontWeight.bold,
               ),
             ),
-          const SizedBox(height: 16),
-          for (final point in record.points) ...[
-            Padding(
-              padding: const EdgeInsets.only(top: 8, bottom: 4),
-              child: Text(
-                '${point.bodyRegion} · ${point.severity}/10'
-                '${point.painType.isEmpty ? '' : ' · ${point.painType}'}',
-                style: TextStyle(
-                  color: AppPalette.textPrimary(context),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            if (point.tier != null)
-              _detail(context, 'Point triage category', point.tier!),
-            if (point.direction != null)
-              _detail(context, 'Direction', point.direction!),
-            if (point.depth != null) _detail(context, 'Depth', point.depth!),
-            if (point.expansionBehavior != null)
-              _detail(context, 'Spread', point.expansionBehavior!),
-            if (point.symptomDescription != null)
-              _detail(context, 'Description', point.symptomDescription!),
-            if (point.triggers.isNotEmpty)
-              _detail(context, 'Worsened by', point.triggers.join(', ')),
-            if (point.relievers.isNotEmpty)
-              _detail(context, 'Relieved by', point.relievers.join(', ')),
-            if (point.dailyLimitations.isNotEmpty)
-              _detail(context, 'Daily limitations',
-                  point.dailyLimitations.join(', ')),
-            for (final answer in point.questionAnswers.entries)
-              _detail(context, answer.key, answer.value),
-          ],
-          const SizedBox(height: 20),
-          OutlinedButton(
-            onPressed: () => setState(() {
-              _record = null;
-              _failure = null;
-              _phrase.clear();
-            }),
-            child: const Text('Try another phrase'),
           ),
         ],
-      ));
+      ),
+    );
+  }
 
   Widget _detail(BuildContext context, String label, String value) => Padding(
         padding: const EdgeInsets.only(top: 4),

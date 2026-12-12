@@ -9,6 +9,7 @@ import 'package:simtack/core/network/api_client.dart';
 import 'package:simtack/core/offline/passport_cipher.dart';
 import 'package:simtack/core/offline/passport_record.dart';
 import 'package:simtack/core/offline/qr_passport.dart';
+import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/features/success/ui/success_screen.dart';
 import 'package:simtack/l10n/app_localizations.dart';
 
@@ -44,6 +45,7 @@ TriageResult _result({int severity = 4}) => TriageResult(
       painType: 'Throbbing',
       severity: severity,
       riskScore: 0.4,
+      tier: const TriageTier(tier: 'orange'),
       createdAt: DateTime.utc(2026, 1, 1),
     );
 
@@ -242,6 +244,29 @@ void main() {
       expect(find.byIcon(Icons.download), findsOneWidget);
       expect(find.byIcon(Icons.print), findsOneWidget);
       expect(find.byIcon(Icons.share), findsOneWidget);
+      expect(find.byKey(const Key('passport_watermark')), findsOneWidget);
+      expect(find.byKey(const Key('passport_risk_summary')), findsOneWidget);
+      final category = tester.widget<Text>(
+        find.byKey(const Key('passport_triage_category')),
+      );
+      expect(
+        category.style?.color,
+        AppAccent.triageTierOn(Brightness.light, 'orange'),
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('passport_risk_summary')),
+          matching: find.textContaining('40%'),
+        ),
+        findsOneWidget,
+      );
+      final riskText = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('passport_risk_summary')),
+          matching: find.textContaining('40%'),
+        ),
+      );
+      expect(riskText.style?.color, AppAccent.warningOn(Brightness.light));
       expect(
         find.text('The record travels inside this code, so it opens without '
             'internet'),
