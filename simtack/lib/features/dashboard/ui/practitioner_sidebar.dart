@@ -41,6 +41,11 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
   int? _pendingSync;
   bool _isAdmin = false;
 
+  /// True until the account fetch settles. The footer used to show a made-up
+  /// "Dr. Practitioner / doctor@simtack.com" both while loading and after a
+  /// failed fetch, which read as a real, different signed-in person.
+  bool _doctorLoading = true;
+
   @override
   void initState() {
     super.initState();
@@ -57,10 +62,11 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
           _doctorEmail = doctor.email;
           _hospitalName = doctor.hospitalName;
           _isAdmin = doctor.isAdmin;
+          _doctorLoading = false;
         });
       }
     } catch (_) {
-      // Keep fallbacks if the fetch fails
+      if (mounted) setState(() => _doctorLoading = false);
     }
   }
 
@@ -125,7 +131,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                   icon: Icons.qr_code_scanner,
                   label: 'Scan QR',
                   route: '/scan',
-                  onTap: () => _scanQR(context),
+                  onNavigate: _scanQR,
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
@@ -150,7 +156,6 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                   icon: Icons.person_outline,
                   label: 'Profile',
                   route: '/profile',
-                  onTap: () => _navigateToProfile(context),
                 ),
                 _buildNavItem(
                   context,
@@ -163,6 +168,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                   icon: Icons.help_outline,
                   label: 'Help & Support',
                   route: '/help',
+                  onNavigate: _showHelp,
                 ),
               ],
             ),
@@ -240,7 +246,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
     required IconData icon,
     required String label,
     required String route,
-    VoidCallback? onTap,
+    void Function(NavigatorState navigator)? onNavigate,
   }) {
     final isActive = widget.currentRoute == route;
 
@@ -253,11 +259,20 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
           borderRadius: BorderRadius.circular(6),
           hoverColor: GhColors.surfaceHover(context),
           onTap: () {
+            // Resolve the navigator before closing the drawer. On a narrow
+            // screen this widget lives inside the drawer, so its context is
+            // unmounted once the drawer closes; "Scan QR" awaited the scanner
+            // and then checked `context.mounted`, which was false by then, so
+            // the report never opened on phones.
+            final navigator = Navigator.of(context);
             if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
-              Navigator.of(context).pop();
+              navigator.pop();
             }
-            onTap?.call();
-            if (onTap == null) _navigateToRoute(context, route);
+            if (onNavigate != null) {
+              onNavigate(navigator);
+            } else if (!isActive) {
+              _navigateToRoute(navigator, route);
+            }
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
@@ -294,10 +309,10 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
   Widget _buildFooter(BuildContext context) {
     final displayName = _doctorName?.trim().isNotEmpty == true
         ? _doctorName!.trim()
-        : 'Dr. Practitioner';
+        : (_doctorLoading ? 'Loading account…' : 'Account unavailable');
     final displayEmail = _doctorEmail?.trim().isNotEmpty == true
         ? _doctorEmail!.trim()
-        : 'doctor@simtack.com';
+        : (_doctorLoading ? '' : 'Reconnect to load your profile');
     final displayHospital =
         _hospitalName?.trim().isNotEmpty == true ? _hospitalName!.trim() : null;
     final pending = _pendingSync;
@@ -329,6 +344,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                         fontSize: 13,
                       ),
                     ),
+                    if ((displayHospital ?? displayEmail).isNotEmpty)
                     Text(
                       displayHospital ?? displayEmail,
                       overflow: TextOverflow.ellipsis,
@@ -379,72 +395,104 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
     );
   }
 
-  void _navigateToRoute(BuildContext context, String route) {
+  /// Workspace pages replace each other above the dashboard instead of
+  /// stacking: Patients → Reports → Patients used to leave three pages to back
+  /// out of. Account pages (profile, settings) still push, because they are
+  /// visited and left.
+  void _navigateToRoute(NavigatorState navigator, String route) {
+    Widget? workspace;
     switch (route) {
       case '/dashboard':
-        Navigator.of(context).pushAndRemoveUntil(
+        navigator.pushAndRemoveUntil(
           AppPageRoute(builder: (_) => const PractitionerDashboardScreen()),
           (route) => false,
         );
-        break;
+        return;
       case '/patients':
-        Navigator.of(context).push(
-          AppPageRoute(builder: (_) => const PatientOverviewScreen()),
-        );
-        break;
+        workspace = const PatientOverviewScreen();
       case '/sessions':
-        Navigator.of(context).push(
-          AppPageRoute(
-              builder: (_) => const PractitionerSessionHistoryScreen()),
-        );
-        break;
+        workspace = const PractitionerSessionHistoryScreen();
       case '/reports':
-        Navigator.of(context).push(
-          AppPageRoute(builder: (_) => const ReportsScreen()),
-        );
-        break;
+        workspace = const ReportsScreen();
+      case '/admin':
+        workspace = const AdminConsoleScreen();
       case '/settings':
-        Navigator.of(context).push(
+        navigator.push(
           AppPageRoute(builder: (_) => const AccessibilitySettingsScreen()),
         );
-        break;
+        return;
       case '/profile':
-        Navigator.of(context).push(
+        navigator.push(
           AppPageRoute(builder: (_) => const PractitionerProfileScreen()),
         );
-        break;
-      case '/admin':
-        Navigator.of(context).push(
-          AppPageRoute(builder: (_) => const AdminConsoleScreen()),
-        );
-        break;
-      default:
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('$route is not built yet'),
-            backgroundColor: GhColors.attention(context),
-          ),
-        );
+        return;
     }
+    if (workspace == null) return;
+    final page = workspace;
+    navigator.pushAndRemoveUntil(
+      AppPageRoute(builder: (_) => page),
+      (existing) => existing.isFirst,
+    );
   }
 
-  void _navigateToProfile(BuildContext context) {
-    _navigateToRoute(context, '/profile');
-  }
-
-  Future<void> _scanQR(BuildContext context) async {
+  Future<void> _scanQR(NavigatorState navigator) async {
     // QrScanScreen pops a QrScanResult. Typing this route as <String> made the
     // pop throw ("QrScanResult is not a subtype of String?") on every scan.
-    final result = await Navigator.of(context).push<QrScanResult>(
+    final result = await navigator.push<QrScanResult>(
       AppPageRoute(builder: (_) => const QrScanScreen()),
     );
-    if (result == null || !context.mounted) return;
-    await Navigator.of(context).push(
+    if (result == null || !navigator.mounted) return;
+    await navigator.push(
       AppPageRoute(
         builder: (_) => ClinicalReportScreen(
           patientId: result.code,
           practitionerMode: true,
         ),
+      ),
+    );
+  }
+
+  /// Was a snackbar saying "/help is not built yet".
+  void _showHelp(NavigatorState navigator) {
+    showDialog<void>(
+      context: navigator.context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Help & Support'),
+        content: const SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Open a patient',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('Tap a row in the worklist, search by patient code '
+                  '(P-…), or use Scan QR on the patient\'s passport.'),
+              SizedBox(height: 12),
+              Text('Passport QR codes',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('A sealed passport asks for the six letters printed under '
+                  'the code. It opens without internet; the full report needs '
+                  'a connection.'),
+              SizedBox(height: 12),
+              Text('Working offline',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('Sessions are saved on this device and sync when you '
+                  'reconnect. The footer of this menu shows how many are '
+                  'waiting.'),
+              SizedBox(height: 12),
+              Text('Account problems',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
+              Text('Approval, access level and deactivation are managed by '
+                  'your facility\'s administrator in the Admin Console.'),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Close'),
+          ),
+        ],
       ),
     );
   }

@@ -324,6 +324,11 @@ void main() {
       expect(find.text('Top reported regions'), findsOneWidget);
       expect(find.text('Chest / Heart'), findsOneWidget);
       expect(find.text('30'), findsWidgets);
+      // One summary strip, not a tile mosaic; the figure an admin acts on is
+      // named and offered.
+      expect(find.byType(GhSummaryStrip), findsOneWidget);
+      expect(find.text('Pending approval'), findsOneWidget);
+      expect(find.byType(GhStatTile), findsNothing);
     });
   });
 

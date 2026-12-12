@@ -920,3 +920,353 @@ class GhRule extends StatelessWidget {
     return Container(height: 1, color: GhColors.borderMuted(context));
   }
 }
+
+/// One figure in a [GhSummaryStrip].
+class GhMetric {
+  final String label;
+  final String value;
+  final String? caption;
+
+  /// Drawn as a dot beside the label, so the colour is never the only channel
+  /// carrying the meaning: the label says it in words.
+  final GhTone? tone;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  const GhMetric({
+    required this.label,
+    required this.value,
+    this.caption,
+    this.tone,
+    this.onTap,
+    this.selected = false,
+  });
+}
+
+/// Key figures in one bordered strip, separated by hairlines.
+///
+/// Replaces the grid of free-floating stat tiles. `docs/design-standard.md`
+/// measures the console against Epic and Cerner and names "dashboard card
+/// mosaics" as the thing not to imitate: a strip reads left-to-right in one
+/// pass and costs one row of height instead of two or three.
+class GhSummaryStrip extends StatelessWidget {
+  final List<GhMetric> metrics;
+
+  /// Below this width per cell the strip wraps into two columns.
+  final double minCellWidth;
+
+  const GhSummaryStrip({
+    super.key,
+    required this.metrics,
+    this.minCellWidth = 132,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: GhColors.surface(context),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: GhColors.border(context)),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final oneRow =
+              constraints.maxWidth >= metrics.length * minCellWidth;
+          if (oneRow) {
+            return IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < metrics.length; i++)
+                    Expanded(
+                      child: _cell(context, metrics[i],
+                          rightRule: i < metrics.length - 1, bottomRule: false),
+                    ),
+                ],
+              ),
+            );
+          }
+          final half = constraints.maxWidth / 2;
+          return Wrap(
+            children: [
+              for (var i = 0; i < metrics.length; i++)
+                SizedBox(
+                  width: half.floorToDouble(),
+                  child: _cell(
+                    context,
+                    metrics[i],
+                    rightRule: i.isEven && i < metrics.length - 1,
+                    bottomRule: i < metrics.length - (metrics.length.isEven ? 2 : 1),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _cell(
+    BuildContext context,
+    GhMetric metric, {
+    required bool rightRule,
+    required bool bottomRule,
+  }) {
+    final rule = BorderSide(color: GhColors.borderMuted(context));
+    final body = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: metric.selected ? GhColors.accentSubtle(context) : null,
+        border: Border(
+          right: rightRule ? rule : BorderSide.none,
+          bottom: bottomRule ? rule : BorderSide.none,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              if (metric.tone != null) ...[
+                GhDot(tone: metric.tone!, size: 8),
+                const SizedBox(width: 6),
+              ],
+              Expanded(
+                child: Text(
+                  metric.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: GhType.meta.copyWith(
+                    color: metric.selected
+                        ? GhColors.accent(context)
+                        : GhColors.fgMuted(context),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            metric.value,
+            overflow: TextOverflow.ellipsis,
+            style: GhType.statValue.copyWith(color: GhColors.fg(context)),
+          ),
+          if (metric.caption != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                metric.caption!,
+                overflow: TextOverflow.ellipsis,
+                style: GhType.meta.copyWith(color: GhColors.fgMuted(context)),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (metric.onTap == null) {
+      return Semantics(
+        label: '${metric.label}: ${metric.value}',
+        excludeSemantics: true,
+        child: body,
+      );
+    }
+    return Semantics(
+      button: true,
+      selected: metric.selected,
+      label: '${metric.label}: ${metric.value}',
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: metric.onTap,
+          hoverColor: GhColors.surfaceHover(context),
+          child: body,
+        ),
+      ),
+    );
+  }
+}
+
+/// A column of a [GhTable]. Columns with a [width] are fixed; the rest share
+/// the remaining space by [flex].
+class GhColumn {
+  final String label;
+  final int flex;
+  final double? width;
+  final bool numeric;
+
+  const GhColumn(this.label, {this.flex = 1, this.width, this.numeric = false});
+}
+
+/// One row of a [GhTable]: a widget per column, in column order.
+class GhTableRow {
+  final List<Widget> cells;
+  final VoidCallback? onTap;
+
+  /// Read by screen readers instead of the cells one by one.
+  final String? semanticLabel;
+
+  const GhTableRow({required this.cells, this.onTap, this.semanticLabel});
+}
+
+/// Dense rows with aligned columns and a header — the clinical worklist shape
+/// the design standard asks for, instead of free-form cards whose fields land
+/// at a different x on every row.
+///
+/// Under [stackBelow] the header is dropped and each row is laid out as its
+/// first cell with the other cells beneath it, each prefixed by its column
+/// label, so a phone never scrolls a table sideways.
+class GhTable extends StatelessWidget {
+  final List<GhColumn> columns;
+  final List<GhTableRow> rows;
+  final double stackBelow;
+
+  const GhTable({
+    super.key,
+    required this.columns,
+    required this.rows,
+    this.stackBelow = 720,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final stacked = constraints.maxWidth < stackBelow;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!stacked) _header(context),
+            for (var i = 0; i < rows.length; i++)
+              _row(context, rows[i],
+                  stacked: stacked, divider: i < rows.length - 1),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _sized(GhColumn column, Widget child) {
+    final aligned = Align(
+      alignment:
+          column.numeric ? Alignment.centerRight : Alignment.centerLeft,
+      child: child,
+    );
+    if (column.width != null) {
+      return SizedBox(width: column.width, child: aligned);
+    }
+    return Expanded(flex: column.flex, child: aligned);
+  }
+
+  Widget _header(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: GhColors.surfaceSubtle(context),
+        border: Border(bottom: BorderSide(color: GhColors.border(context))),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < columns.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            _sized(
+              columns[i],
+              Text(
+                columns[i].label.toUpperCase(),
+                overflow: TextOverflow.ellipsis,
+                style: GhType.meta.copyWith(
+                  color: GhColors.fgMuted(context),
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context,
+    GhTableRow row, {
+    required bool stacked,
+    required bool divider,
+  }) {
+    final Widget content;
+    if (stacked) {
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (row.cells.isNotEmpty) row.cells.first,
+          if (row.cells.length > 1) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 12,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                for (var i = 1; i < row.cells.length && i < columns.length; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        '${columns[i].label}: ',
+                        style: GhType.meta
+                            .copyWith(color: GhColors.fgMuted(context)),
+                      ),
+                      Flexible(child: row.cells[i]),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ],
+      );
+    } else {
+      content = Row(
+        children: [
+          for (var i = 0; i < columns.length && i < row.cells.length; i++) ...[
+            if (i > 0) const SizedBox(width: 12),
+            _sized(columns[i], row.cells[i]),
+          ],
+        ],
+      );
+    }
+
+    final body = Container(
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      decoration: BoxDecoration(
+        border: divider
+            ? Border(bottom: BorderSide(color: GhColors.borderMuted(context)))
+            : null,
+      ),
+      child: content,
+    );
+
+    final semantic = row.semanticLabel;
+    if (row.onTap == null) {
+      return semantic == null
+          ? body
+          : Semantics(label: semantic, child: body);
+    }
+    return Semantics(
+      button: true,
+      label: semantic,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: row.onTap,
+          hoverColor: GhColors.surfaceHover(context),
+          child: body,
+        ),
+      ),
+    );
+  }
+}

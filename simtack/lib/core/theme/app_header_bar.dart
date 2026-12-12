@@ -12,6 +12,10 @@ class AppHeaderBar extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onMenuTap;
+
+  /// Shows a back arrow at the leading edge instead of the menu button, for
+  /// pushed screens that have no sidebar.
+  final VoidCallback? onBackTap;
   final List<Widget> actions;
 
   const AppHeaderBar({
@@ -19,6 +23,7 @@ class AppHeaderBar extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.onMenuTap,
+    this.onBackTap,
     this.actions = const [],
   });
 
@@ -35,7 +40,15 @@ class AppHeaderBar extends StatelessWidget {
       ),
       child: Row(
         children: [
-          if (onMenuTap != null) ...[
+          if (onBackTap != null) ...[
+            AppHeaderIconButton(
+              icon: Icons.arrow_back,
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: onBackTap,
+              compact: true,
+            ),
+            const SizedBox(width: 8),
+          ] else if (onMenuTap != null) ...[
             AppHeaderIconButton(
               icon: Icons.menu,
               tooltip: AppLocalizations.of(context)!.menuTooltip,

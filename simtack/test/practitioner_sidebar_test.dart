@@ -87,11 +87,17 @@ void main() {
     await tester.pumpWidget(
       _wrap(const PractitionerSidebar(currentRoute: '/dashboard')),
     );
-    // The doctor profile is loaded async; while in-flight the footer
-    // falls back to the placeholder name and the email slot shows the
-    // empty-state copy. Either no fetch attempt has happened yet (no
-    // "Loading...") or the fetch resolved to the fallback identity.
-    expect(find.text('Dr. Practitioner'), findsOneWidget);
+    // The profile loads asynchronously. Whether the fetch is still in flight
+    // or has already failed, the footer must say so rather than invent a
+    // signed-in "Dr. Practitioner".
+    expect(
+      find.byWidgetPredicate((widget) =>
+          widget is Text &&
+          (widget.data == 'Loading account…' ||
+              widget.data == 'Account unavailable')),
+      findsOneWidget,
+    );
+    expect(find.text('Dr. Practitioner'), findsNothing);
   });
 
   testWidgets('PractitionerSidebar Reports item opens the reports screen',

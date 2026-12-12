@@ -10,7 +10,10 @@ import '../../../core/theme/app_page.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/github_kit.dart';
 import '../../../core/theme/github_palette.dart';
+import '../../../core/theme/app_page_route.dart';
 import '../../dashboard/ui/practitioner_scaffold.dart';
+import '../../dashboard/ui/session_format.dart';
+import '../../report/ui/clinical_report_screen.dart';
 import '../data/admin_repository.dart';
 
 /// The administrator console.
@@ -80,7 +83,20 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
 
   final TextEditingController _userSearch = TextEditingController();
   final TextEditingController _patientSearch = TextEditingController();
-  Timer? _searchDebounce;
+  // One timer per box: a shared timer let typing in one search cancel the
+  // other's pending reload.
+  Timer? _userSearchDebounce;
+  Timer? _patientSearchDebounce;
+
+  /// Request generation per list. Search fires a reload per pause in typing,
+  /// and a slow response for "ka" used to land after the one for "kampala"
+  /// and replace it.
+  final Map<String, int> _generation = {};
+  int _nextGeneration(String list) =>
+      _generation[list] = (_generation[list] ?? 0) + 1;
+  bool _isCurrent(String list, int generation) =>
+      mounted && _generation[list] == generation;
+
   String? _userStatus;
   String? _patientHasSessions;
 
@@ -98,7 +114,8 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
 
   @override
   void dispose() {
-    _searchDebounce?.cancel();
+    _userSearchDebounce?.cancel();
+    _patientSearchDebounce?.cancel();
     _userSearch.dispose();
     _patientSearch.dispose();
     super.dispose();
@@ -126,19 +143,20 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
   // ── Loading ─────────────────────────────────────────────────────────────
 
   Future<void> _loadOverview() async {
+    final generation = _nextGeneration('overview');
     setState(() {
       _overviewLoading = true;
       _overviewError = null;
     });
     try {
       final snapshot = await AdminRepository.instance.loadOverview();
-      if (!mounted) return;
+      if (!_isCurrent('overview', generation)) return;
       setState(() {
         _overview = snapshot;
         _overviewLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!_isCurrent('overview', generation)) return;
       setState(() {
         _overviewError = _messageFor(error);
         _overviewLoading = false;
@@ -147,6 +165,7 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
   }
 
   Future<void> _loadUsers({int page = 1}) async {
+    final generation = _nextGeneration('users');
     setState(() {
       _usersLoading = true;
       _usersError = null;
@@ -158,13 +177,13 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         query: _userSearch.text,
         status: _userStatus,
       );
-      if (!mounted) return;
+      if (!_isCurrent('users', generation)) return;
       setState(() {
         _users = snapshot;
         _usersLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!_isCurrent('users', generation)) return;
       setState(() {
         _usersError = _messageFor(error);
         _usersLoading = false;
@@ -173,6 +192,7 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
   }
 
   Future<void> _loadPatients({int page = 1}) async {
+    final generation = _nextGeneration('patients');
     setState(() {
       _patientsLoading = true;
       _patientsError = null;
@@ -186,13 +206,13 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
             ? null
             : _patientHasSessions == 'true',
       );
-      if (!mounted) return;
+      if (!_isCurrent('patients', generation)) return;
       setState(() {
         _patients = snapshot;
         _patientsLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!_isCurrent('patients', generation)) return;
       setState(() {
         _patientsError = _messageFor(error);
         _patientsLoading = false;
@@ -201,6 +221,7 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
   }
 
   Future<void> _loadActivity({int page = 1}) async {
+    final generation = _nextGeneration('activity');
     setState(() {
       _activityLoading = true;
       _activityError = null;
@@ -212,13 +233,13 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         action: _activityAction,
         outcome: _activityOutcome,
       );
-      if (!mounted) return;
+      if (!_isCurrent('activity', generation)) return;
       setState(() {
         _activity = snapshot;
         _activityLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!_isCurrent('activity', generation)) return;
       setState(() {
         _activityError = _messageFor(error);
         _activityLoading = false;
@@ -227,6 +248,7 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
   }
 
   Future<void> _loadSessions({int page = 1}) async {
+    final generation = _nextGeneration('sessions');
     setState(() {
       _sessionsLoading = true;
       _sessionsError = null;
@@ -238,13 +260,13 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         riskLevel: _sessionRisk,
         status: _sessionStatus,
       );
-      if (!mounted) return;
+      if (!_isCurrent('sessions', generation)) return;
       setState(() {
         _sessions = snapshot;
         _sessionsLoading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!_isCurrent('sessions', generation)) return;
       setState(() {
         _sessionsError = _messageFor(error);
         _sessionsLoading = false;
@@ -270,6 +292,15 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
       default:
         if (_overview == null) _loadOverview();
     }
+  }
+
+  /// From the overview's "Pending approval" figure to the accounts waiting.
+  void _reviewPending() {
+    setState(() {
+      _tab = 1;
+      _userStatus = 'pending';
+    });
+    _loadUsers();
   }
 
   void _refreshCurrent() {
@@ -351,6 +382,18 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
                     'the last synced snapshot.'
                 : error.message,
           ),
+          backgroundColor: GhColors.danger(context),
+        ),
+      );
+    } catch (error) {
+      // Anything that is not an ApiException (a decoding error, a timeout
+      // surfaced as a plain exception) used to escape unhandled, leaving the
+      // admin with no feedback about whether the change happened.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('The change could not be confirmed. Refresh the '
+              'list to see the account\'s current state.'),
           backgroundColor: GhColors.danger(context),
         ),
       );
@@ -972,51 +1015,47 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
       children: [
         if (snapshot.fromCache) _cachedBanner(snapshot),
         if (snapshot.fromCache) const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            GhStatTile(
+        ..._refreshState(
+          loading: _overviewLoading,
+          error: _overviewError,
+          onRetry: _loadOverview,
+        ),
+        // One strip instead of six free-floating tiles (design standard: no
+        // dashboard card mosaics). "Pending approval" is the figure an admin
+        // acts on, so it opens the filtered account list.
+        GhSummaryStrip(
+          metrics: [
+            GhMetric(
               label: 'Accounts',
               value: _count(users['total']),
-              icon: Icons.people_outline,
-              caption: '${_count(users['pending'])} awaiting approval',
-              tone: _int(users['pending']) > 0
-                  ? GhTone.attention
-                  : GhTone.success,
+              caption: '${_count(users['admins'])} admin',
             ),
-            GhStatTile(
+            GhMetric(
+              label: 'Pending approval',
+              value: _count(users['pending']),
+              tone: _int(users['pending']) > 0 ? GhTone.attention : null,
+              caption: _int(users['pending']) > 0 ? 'Review' : 'None waiting',
+              onTap: _int(users['pending']) > 0 ? _reviewPending : null,
+            ),
+            GhMetric(
               label: 'Patients',
               value: _count(patients['total']),
-              icon: Icons.person_search_outlined,
             ),
-            GhStatTile(
+            GhMetric(
               label: 'Triage points',
               value: _count(triage['total']),
-              icon: Icons.monitor_heart_outlined,
               caption: '${_count(triage['today'])} today',
             ),
-            GhStatTile(
-              label: 'High risk',
-              value: _count(triage['high_risk']),
-              icon: Icons.warning_amber_outlined,
-              tone: GhTone.danger,
-            ),
-            GhStatTile(
-              label: 'Audit events',
-              value: _count(activity['total']),
-              icon: Icons.history,
-              caption: '${_count(activity['denied'])} denied',
-              tone: _int(activity['denied']) > 0
-                  ? GhTone.attention
-                  : GhTone.accent,
-            ),
-            GhStatTile(
+            GhMetric(
               label: 'Open cases',
               value: _count(triage['open']),
-              icon: Icons.folder_open_outlined,
               caption: '${_count(triage['closed'])} closed',
-              tone: GhTone.done,
+            ),
+            GhMetric(
+              label: 'Denied requests',
+              value: _count(activity['denied']),
+              tone: _int(activity['denied']) > 0 ? GhTone.danger : null,
+              caption: 'of ${_count(activity['total'])} audited',
             ),
           ],
         ),
@@ -1025,13 +1064,16 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
           context,
           title: 'Triage distribution',
           subtitle: 'Tier and red-flag counts are derived on read, not stored.',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _tierRow(context, _map(triage['by_tier'])),
-              const SizedBox(height: 12),
-              _bandRow(context, triage),
-            ],
+          child: GhBox(
+            flush: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _tierRow(context, _map(triage['by_tier'])),
+                Divider(height: 1, color: GhColors.borderMuted(context)),
+                _bandRow(context, triage),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -1097,89 +1139,97 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
 
   Widget _tierRow(BuildContext context, Map<String, dynamic> tiers) {
     const order = ['red', 'orange', 'yellow', 'green'];
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: [
+    return _distributionRow(
+      context,
+      label: 'SATS tier',
+      entries: [
         for (final tier in order)
-          _metric(
-            context,
-            label: tier.toUpperCase(),
-            value: _count(tiers[tier]),
-            tone: _riskTone(tier),
-          ),
+          (tier.toUpperCase(), _count(tiers[tier]), _riskTone(tier)),
       ],
     );
   }
 
   Widget _bandRow(BuildContext context, Map<String, dynamic> triage) {
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
+    final flags = _map(triage['by_escalation']);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _metric(
+        _distributionRow(
           context,
-          label: 'HIGH RISK',
-          value: _count(triage['high_risk']),
-          tone: GhTone.danger,
+          label: 'Risk band',
+          entries: [
+            ('HIGH', _count(triage['high_risk']), GhTone.danger),
+            ('MEDIUM', _count(triage['medium_risk']), GhTone.attention),
+            ('LOW', _count(triage['low_risk']), GhTone.success),
+          ],
         ),
-        _metric(
+        Divider(height: 1, color: GhColors.borderMuted(context)),
+        _distributionRow(
           context,
-          label: 'MEDIUM RISK',
-          value: _count(triage['medium_risk']),
-          tone: GhTone.attention,
-        ),
-        _metric(
-          context,
-          label: 'LOW RISK',
-          value: _count(triage['low_risk']),
-          tone: GhTone.success,
-        ),
-        _metric(
-          context,
-          label: 'EMERGENCY FLAGS',
-          value: _count(_map(triage['by_escalation'])['emergency']),
-          tone: GhTone.danger,
-        ),
-        _metric(
-          context,
-          label: 'URGENT FLAGS',
-          value: _count(_map(triage['by_escalation'])['urgent']),
-          tone: GhTone.attention,
+          label: 'Red flags',
+          entries: [
+            ('EMERGENCY', _count(flags['emergency']), GhTone.danger),
+            ('URGENT', _count(flags['urgent']), GhTone.attention),
+            ('ROUTINE', _count(flags['routine']), GhTone.neutral),
+          ],
         ),
       ],
     );
   }
 
-  Widget _metric(
+  /// One labelled line of counts. Replaces two rows of 150px metric boxes
+  /// (ten boxes in all) with three aligned lines in one panel; each count keeps
+  /// its word label, so colour is never the only channel.
+  Widget _distributionRow(
     BuildContext context, {
     required String label,
-    required String value,
-    required GhTone tone,
+    required List<(String, String, GhTone)> entries,
   }) {
-    return SizedBox(
-      width: 150,
-      child: GhBox(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 110,
+            child: Text(
+              label.toUpperCase(),
               style: GhType.meta.copyWith(
-                color: tone.color(context),
+                color: GhColors.fgMuted(context),
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.4,
               ),
             ),
-            const SizedBox(height: 4),
-            Text(
-              value,
-              style: GhType.statValue.copyWith(color: GhColors.fg(context)),
+          ),
+          Expanded(
+            child: Wrap(
+              spacing: 16,
+              runSpacing: 6,
+              children: [
+                for (final (name, value, tone) in entries)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GhDot(tone: tone, size: 8),
+                      const SizedBox(width: 6),
+                      Text(
+                        name,
+                        style: GhType.meta.copyWith(
+                          color: GhColors.fgMuted(context),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        value,
+                        style: GhType.bodyStrong
+                            .copyWith(color: GhColors.fg(context)),
+                      ),
+                    ],
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1378,8 +1428,8 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
               prefixIcon: Icons.search,
               width: 300,
               onChanged: (_) {
-                _searchDebounce?.cancel();
-                _searchDebounce = Timer(
+                _userSearchDebounce?.cancel();
+                _userSearchDebounce = Timer(
                   const Duration(milliseconds: 350),
                   () => _loadUsers(),
                 );
@@ -1419,6 +1469,11 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         else ...[
           if (snapshot.fromCache) _cachedBanner(snapshot),
           if (snapshot.fromCache) const SizedBox(height: 12),
+          ..._refreshState(
+            loading: _usersLoading,
+            error: _usersError,
+            onRetry: () => _loadUsers(page: _usersPage),
+          ),
           GhBox(
             header: 'Accounts',
             flush: true,
@@ -1433,10 +1488,10 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
           const SizedBox(height: 12),
           _pagination(
             snapshot.data,
-            onPrevious: _usersPage > 1
+            onPrevious: _usersPage > 1 && !_usersLoading
                 ? () => _loadUsers(page: _usersPage - 1)
                 : null,
-            onNext: _usersPage < _totalPages(snapshot.data)
+            onNext: _usersPage < _totalPages(snapshot.data) && !_usersLoading
                 ? () => _loadUsers(page: _usersPage + 1)
                 : null,
           ),
@@ -1475,13 +1530,59 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
     final hospital = user['hospital_name']?.toString();
     final role = user['role']?.toString();
 
+    // Account changes beyond approval live in a "More" menu. Each row used to
+    // carry up to four buttons, so a page of ten accounts showed forty, with
+    // the destructive ones at the same weight as "Details".
+    final menu = <(String, VoidCallback)>[
+      if (isApproved && isActive && !isSelf)
+        (
+          'Deactivate',
+          () => _changeUser(
+                _doctorFrom(user),
+                isActive: false,
+                successMessage: 'Deactivated $email.',
+                confirmTitle: 'Deactivate account?',
+                confirmBody:
+                    '$email will be signed out on the next request and cannot '
+                    'sign in again until reactivated.',
+              ),
+        ),
+      if (isApproved && !isActive)
+        (
+          'Reactivate',
+          () => _changeUser(
+                _doctorFrom(user),
+                isActive: true,
+                successMessage: 'Reactivated $email.',
+              ),
+        ),
+      if (isApproved && !isAdmin)
+        (
+          'Make admin',
+          () => _changeUser(
+                _doctorFrom(user),
+                accessLevel: 'admin',
+                successMessage: 'Promoted $email to administrator.',
+                confirmTitle: 'Grant administrator access?',
+                confirmBody: '$email will be able to approve accounts and read '
+                    'the audit trail.',
+              ),
+        ),
+      if (isAdmin && !isSelf)
+        (
+          'Make practitioner',
+          () => _changeUser(
+                _doctorFrom(user),
+                accessLevel: 'practitioner',
+                successMessage: 'Removed administrator access from $email.',
+                confirmTitle: 'Remove administrator access?',
+                confirmBody: '$email will keep clinical access but lose the '
+                    'Admin Console.',
+              ),
+        ),
+    ];
+
     final actions = <Widget>[
-      GhButton(
-        'Details',
-        icon: Icons.open_in_new,
-        variant: GhButtonVariant.secondary,
-        onPressed: () => _showUserDetail(id, email),
-      ),
       if (!isApproved)
         GhButton(
           'Approve',
@@ -1492,51 +1593,31 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
             successMessage: 'Approved $email.',
           ),
         ),
-      if (isApproved && isActive && !isSelf)
-        GhButton(
-          'Deactivate',
-          variant: GhButtonVariant.danger,
-          onPressed: () => _changeUser(
-            _doctorFrom(user),
-            isActive: false,
-            successMessage: 'Deactivated $email.',
-            confirmTitle: 'Deactivate account?',
-            confirmBody:
-                '$email will be signed out on the next request and cannot '
-                'sign in again until reactivated.',
-          ),
-        ),
-      if (isApproved && !isActive)
-        GhButton(
-          'Reactivate',
-          onPressed: () => _changeUser(
-            _doctorFrom(user),
-            isActive: true,
-            successMessage: 'Reactivated $email.',
-          ),
-        ),
-      if (isApproved && !isAdmin)
-        GhButton(
-          'Make admin',
-          onPressed: () => _changeUser(
-            _doctorFrom(user),
-            accessLevel: 'admin',
-            successMessage: 'Promoted $email to administrator.',
-            confirmTitle: 'Grant administrator access?',
-            confirmBody:
-                '$email will be able to approve accounts and read the audit '
-                'trail.',
-          ),
-        ),
-      if (isAdmin && !isSelf)
-        GhButton(
-          'Make practitioner',
-          variant: GhButtonVariant.secondary,
-          onPressed: () => _changeUser(
-            _doctorFrom(user),
-            accessLevel: 'practitioner',
-            successMessage: 'Removed administrator access from $email.',
-          ),
+      GhButton(
+        'Details',
+        icon: Icons.open_in_new,
+        variant: GhButtonVariant.secondary,
+        onPressed: () => _showUserDetail(id, email),
+      ),
+      if (menu.isNotEmpty)
+        PopupMenuButton<int>(
+          tooltip: 'More actions for $email',
+          icon: Icon(Icons.more_horiz, color: GhColors.fgMuted(context)),
+          onSelected: (index) => menu[index].$2(),
+          itemBuilder: (_) => [
+            for (var i = 0; i < menu.length; i++)
+              PopupMenuItem<int>(
+                value: i,
+                child: Text(
+                  menu[i].$1,
+                  style: GhType.body.copyWith(
+                    color: menu[i].$1 == 'Deactivate'
+                        ? GhColors.danger(context)
+                        : GhColors.fg(context),
+                  ),
+                ),
+              ),
+          ],
         ),
     ];
 
@@ -1597,8 +1678,8 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
               prefixIcon: Icons.search,
               width: 320,
               onChanged: (_) {
-                _searchDebounce?.cancel();
-                _searchDebounce = Timer(
+                _patientSearchDebounce?.cancel();
+                _patientSearchDebounce = Timer(
                   const Duration(milliseconds: 350),
                   () => _loadPatients(),
                 );
@@ -1636,6 +1717,11 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         else ...[
           if (snapshot.fromCache) _cachedBanner(snapshot),
           if (snapshot.fromCache) const SizedBox(height: 12),
+          ..._refreshState(
+            loading: _patientsLoading,
+            error: _patientsError,
+            onRetry: () => _loadPatients(page: _patientsPage),
+          ),
           GhBox(
             header: 'Patient register',
             flush: true,
@@ -1650,10 +1736,10 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
           const SizedBox(height: 12),
           _pagination(
             snapshot.data,
-            onPrevious: _patientsPage > 1
+            onPrevious: _patientsPage > 1 && !_patientsLoading
                 ? () => _loadPatients(page: _patientsPage - 1)
                 : null,
-            onNext: _patientsPage < _totalPages(snapshot.data)
+            onNext: _patientsPage < _totalPages(snapshot.data) && !_patientsLoading
                 ? () => _loadPatients(page: _patientsPage + 1)
                 : null,
           ),
@@ -1709,11 +1795,8 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         if (riskValue != null)
           GhLabel(
             'Risk ${riskValue.toStringAsFixed(2)}',
-            tone: riskValue >= 0.7
-                ? GhTone.danger
-                : riskValue >= 0.4
-                    ? GhTone.attention
-                    : GhTone.success,
+            // Same thresholds as the risk engine, not a private 0.7/0.4.
+            tone: riskBandFor(riskValue).tone,
           ),
       ],
       trailing: [
@@ -1785,6 +1868,11 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         else ...[
           if (snapshot.fromCache) _cachedBanner(snapshot),
           if (snapshot.fromCache) const SizedBox(height: 12),
+          ..._refreshState(
+            loading: _activityLoading,
+            error: _activityError,
+            onRetry: () => _loadActivity(page: _activityPage),
+          ),
           GhBox(
             header: 'Audit trail',
             flush: true,
@@ -1799,10 +1887,10 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
           const SizedBox(height: 12),
           _pagination(
             snapshot.data,
-            onPrevious: _activityPage > 1
+            onPrevious: _activityPage > 1 && !_activityLoading
                 ? () => _loadActivity(page: _activityPage - 1)
                 : null,
-            onNext: _activityPage < _totalPages(snapshot.data)
+            onNext: _activityPage < _totalPages(snapshot.data) && !_activityLoading
                 ? () => _loadActivity(page: _activityPage + 1)
                 : null,
           ),
@@ -1929,6 +2017,11 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         else ...[
           if (snapshot.fromCache) _cachedBanner(snapshot),
           if (snapshot.fromCache) const SizedBox(height: 12),
+          ..._refreshState(
+            loading: _sessionsLoading,
+            error: _sessionsError,
+            onRetry: () => _loadSessions(page: _sessionsPage),
+          ),
           GhBox(
             header: 'Triage sessions',
             flush: true,
@@ -1943,10 +2036,10 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
           const SizedBox(height: 12),
           _pagination(
             snapshot.data,
-            onPrevious: _sessionsPage > 1
+            onPrevious: _sessionsPage > 1 && !_sessionsLoading
                 ? () => _loadSessions(page: _sessionsPage - 1)
                 : null,
-            onNext: _sessionsPage < _totalPages(snapshot.data)
+            onNext: _sessionsPage < _totalPages(snapshot.data) && !_sessionsLoading
                 ? () => _loadSessions(page: _sessionsPage + 1)
                 : null,
           ),
@@ -1978,36 +2071,62 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
     Map<String, dynamic> session, {
     required bool showBorder,
   }) {
-    final risk = '${session['risk_level'] ?? 'unknown'}';
-    final tier = '${session['tier'] ?? 'green'}';
-    final escalation = '${session['escalation'] ?? 'routine'}';
-    final status = '${session['status'] ?? 'open'}';
-    final code = session['patient_code']?.toString();
+    // Missing tier and escalation used to default to 'green' and 'routine',
+    // printing a reassuring clinical label the server never assigned. An
+    // absent value is now shown as absent.
+    String? field(String key) {
+      final value = session[key]?.toString().trim();
+      return value == null || value.isEmpty ? null : value;
+    }
 
-    return _adminRow(
-      context,
-      showBorder: showBorder,
-      leading: GhDot(tone: _riskTone(risk), size: 9),
-      title: '${session['body_region'] ?? 'Unknown region'} · '
-          '${session['pain_type'] ?? 'pain'} · ${session['severity'] ?? '?'}/10',
-      subtitle: [
-        code ?? 'anonymous',
-        if (session['visit_id'] != null) 'visit ${session['visit_id']}',
-        _time(session['created_at']),
-      ].join(' · '),
-      labels: [
-        GhLabel(risk.toUpperCase(), tone: _riskTone(risk)),
-        GhLabel(tier.toUpperCase(), tone: _riskTone(tier)),
-        GhLabel(
-          escalation,
-          tone: _riskTone(escalation),
-        ),
-        GhLabel(
-          status,
-          tone: status == 'closed' ? GhTone.neutral : GhTone.done,
-        ),
-      ],
-      trailing: const [],
+    final risk = field('risk_level');
+    final tier = field('tier');
+    final escalation = field('escalation');
+    final status = field('status') ?? 'open';
+    final code = field('patient_code');
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+      onTap: code == null
+          ? null
+          : () => Navigator.of(context).push(
+                AppPageRoute(
+                  builder: (_) => ClinicalReportScreen(
+                    patientId: code,
+                    practitionerMode: true,
+                  ),
+                ),
+              ),
+      hoverColor: GhColors.surfaceHover(context),
+      child: _adminRow(
+        context,
+        showBorder: showBorder,
+        leading: GhDot(tone: _riskTone(risk), size: 9),
+        title: '${sessionText(session['body_region'], fallback: 'Unknown region')}'
+            ' · ${sessionText(session['pain_type'], fallback: 'pain')}'
+            ' · ${session['severity'] ?? '?'}/10',
+        subtitle: [
+          code ?? 'anonymous',
+          if (session['visit_id'] != null) 'visit ${session['visit_id']}',
+          _time(session['created_at']),
+        ].join(' · '),
+        labels: [
+          GhLabel((risk ?? 'unscored').toUpperCase(), tone: _riskTone(risk)),
+          if (tier != null) GhLabel(tier.toUpperCase(), tone: _riskTone(tier)),
+          if (escalation != null)
+            GhLabel(escalation, tone: _riskTone(escalation)),
+          GhLabel(
+            status,
+            tone: status == 'closed' ? GhTone.neutral : GhTone.done,
+          ),
+        ],
+        trailing: [
+          if (code != null)
+            Icon(Icons.chevron_right, size: 18, color: GhColors.fgMuted(context)),
+        ],
+      ),
+      ),
     );
   }
 
@@ -2048,6 +2167,32 @@ class _AdminConsoleScreenState extends State<AdminConsoleScreen> {
         ),
       ],
     );
+  }
+
+  /// What a list shows while it reloads over data it already has.
+  ///
+  /// Refresh, paging and filtering kept the old rows on screen with no sign
+  /// that anything was happening, and an error was only shown when there was
+  /// no data at all — so a failed refresh looked exactly like a successful one.
+  List<Widget> _refreshState({
+    required bool loading,
+    required String? error,
+    required VoidCallback onRetry,
+  }) {
+    return [
+      if (loading) ...[
+        LinearProgressIndicator(
+          minHeight: 2,
+          color: GhColors.accent(context),
+          backgroundColor: GhColors.surfaceSubtle(context),
+        ),
+        const SizedBox(height: 10),
+      ],
+      if (!loading && error != null) ...[
+        _ErrorBlock(message: error, onRetry: onRetry),
+        const SizedBox(height: 12),
+      ],
+    ];
   }
 
   Widget _cachedBanner(AdminSnapshot snapshot) {
