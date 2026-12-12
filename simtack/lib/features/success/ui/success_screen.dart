@@ -556,15 +556,20 @@ class _SuccessScreenState extends State<SuccessScreen> {
                           child: Center(
                             child: Transform.rotate(
                               angle: -0.3,
-                              child: Text(
-                                'SIMTACK',
-                                key: const Key('passport_watermark'),
-                                style: TextStyle(
-                                  fontSize: 44,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppPalette.textPrimary(context)
-                                      .withOpacity(0.055),
-                                  letterSpacing: 8,
+                              child: Transform.scale(
+                                scale: 1.3,
+                                child: Text(
+                                  'SIMTACK',
+                                  key: const Key('passport_watermark'),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .displayLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppPalette.textPrimary(context)
+                                            .withOpacity(0.055),
+                                        letterSpacing: 8,
+                                      ),
                                 ),
                               ),
                             ),
