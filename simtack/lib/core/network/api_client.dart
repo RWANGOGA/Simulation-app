@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../models/patient_profile.dart';
+import '../storage/browser_session_store.dart';
 
 /// Storage contract for the auth token — abstracted so tests can inject
 /// an in-memory fake instead of touching platform secure storage.
@@ -15,29 +16,72 @@ abstract class TokenStorage {
   Future<void> delete();
 }
 
+/// Mobile and desktop keep the tokens in the platform keystore. In a browser
+/// there is no keystore, and the previous behaviour (`flutter_secure_storage`
+/// falling back to `localStorage`) left a practitioner signed in after closing
+/// the tab, on a shared or borrowed computer included. On the web the tokens now
+/// live in `sessionStorage`: a reload keeps the session, closing the tab ends it.
 class SecureTokenStorage implements TokenStorage {
+  SecureTokenStorage({BrowserSessionStore? sessionStore, bool? useSession})
+      : _useSession = useSession ?? kIsWeb,
+        _session = sessionStore ?? createBrowserSessionStore();
+
   static const _storage = FlutterSecureStorage(
     aOptions: AndroidOptions(),
   );
   static const _tokenKey = 'auth_token';
   static const _refreshTokenKey = 'refresh_token';
 
-  @override
-  Future<void> write(String value) =>
-      _storage.write(key: _tokenKey, value: value);
+  final bool _useSession;
+  final BrowserSessionStore _session;
+  bool _legacyPurged = false;
+
+  /// Sessions saved by older versions sit in `localStorage` and would keep a
+  /// browser signed in forever; remove them the first time storage is touched.
+  Future<void> _purgeLegacy() async {
+    if (!_useSession || _legacyPurged) return;
+    _legacyPurged = true;
+    try {
+      await _storage.delete(key: _tokenKey);
+      await _storage.delete(key: _refreshTokenKey);
+    } catch (_) {}
+  }
+
+  Future<void> _put(String key, String value) async {
+    if (_useSession) {
+      await _purgeLegacy();
+      _session.write(key, value);
+    } else {
+      await _storage.write(key: key, value: value);
+    }
+  }
+
+  Future<String?> _get(String key) async {
+    if (_useSession) {
+      await _purgeLegacy();
+      return _session.read(key);
+    }
+    return _storage.read(key: key);
+  }
 
   @override
-  Future<String?> read() => _storage.read(key: _tokenKey);
+  Future<void> write(String value) => _put(_tokenKey, value);
 
   @override
-  Future<void> writeRefreshToken(String value) =>
-      _storage.write(key: _refreshTokenKey, value: value);
+  Future<String?> read() => _get(_tokenKey);
 
   @override
-  Future<String?> readRefreshToken() => _storage.read(key: _refreshTokenKey);
+  Future<void> writeRefreshToken(String value) => _put(_refreshTokenKey, value);
+
+  @override
+  Future<String?> readRefreshToken() => _get(_refreshTokenKey);
 
   @override
   Future<void> delete() async {
+    if (_useSession) {
+      _session.delete(_tokenKey);
+      _session.delete(_refreshTokenKey);
+    }
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _refreshTokenKey);
   }

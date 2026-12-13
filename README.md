@@ -898,6 +898,14 @@ authoring environment and are confirmed only by the CI run on `main`.
 
 ### December 2026
 
+- **Web sign-in ends when the tab closes** — in a browser the auth and refresh
+  tokens were kept in `localStorage` (what `flutter_secure_storage` falls back
+  to on web), so a practitioner stayed signed in after closing the tab. They now
+  live in `sessionStorage`: a reload keeps the session, closing the tab or window
+  ends it, and other tabs do not share it. Tokens saved by older versions are
+  deleted the first time the app runs. Android, iOS and desktop still use the
+  platform keystore. `api_client.dart`, `browser_session_store*.dart`,
+  `test/session_token_storage_test.dart`. *Unverified.*
 - **Faster 3D body map** — muscles, veins and arteries used to wait for the whole
   33 MB (male) or 48 MB (female) atlas. They are now separate meshopt-compressed
   packs at two detail levels, so a layer appears after about 0.5 to 0.8 MB and
