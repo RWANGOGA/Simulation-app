@@ -15,15 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// This service explicitly fetches every file, which makes the offline state a
 /// prepared, testable condition rather than a hope.
 ///
-/// Nothing is generated here: the manifests and `.bin.gz` chunks are the exact
-/// tracked files the online viewer loads, including the full atlas that carries
-/// the muscle, arterial and venous meshes.
+/// Nothing is generated here: the manifests and `.bin.gz` packs are the exact
+/// tracked files the online viewer loads. The muscle, arterial, venous and deep
+/// meshes are per-layer packs at two detail levels (about 19 MB for the male
+/// body, 24 MB for the female), built by `scripts/build_anatomy_layers.py`.
 class AnatomyOfflineCache {
   AnatomyOfflineCache._();
 
   static final AnatomyOfflineCache instance = AnatomyOfflineCache._();
 
-  static const String _fullWarmKey = 'anatomy3d.full_cached.v1';
+  static const String _fullWarmKey = 'anatomy3d.layers_cached.v2';
   static const String _liteWarmKey = 'anatomy3d.lite_cached.v1';
 
   static const List<String> _viewerFiles = [
@@ -34,6 +35,7 @@ class AnatomyOfflineCache {
     'anatomy3d/vendor/three/three.core.js',
     'anatomy3d/vendor/three/addons/controls/OrbitControls.js',
     'anatomy3d/vendor/three/addons/utils/BufferGeometryUtils.js',
+    'anatomy3d/vendor/three/addons/libs/meshopt_decoder.module.js',
   ];
 
   static const List<String> _liteAtlases = [
@@ -44,8 +46,8 @@ class AnatomyOfflineCache {
   ];
 
   static const List<String> _fullManifests = [
-    'anatomy3d/models/atlas.json',
-    'anatomy3d/models/atlas-female.json',
+    'anatomy3d/models/atlas-layers-male.json',
+    'anatomy3d/models/atlas-layers-female.json',
   ];
 
   /// Manifest chunk paths are relative to `anatomy3d/models/`, not to the app
@@ -70,7 +72,9 @@ class AnatomyOfflineCache {
     await _fetchAll([..._viewerFiles, ..._liteAtlases]);
   }
 
-  /// Full atlas including every muscle, artery and vein mesh.
+  /// Every layer pack (muscles, arteries, veins, deeper structures) for both
+  /// bodies. The viewer fetches the same files lazily; this makes them present
+  /// before the first offline visit.
   ///
   /// Done once per app version; the flag is only written after every fetch
   /// succeeded, so an interrupted download is retried on the next launch.

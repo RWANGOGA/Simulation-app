@@ -20,8 +20,8 @@ const json = (name) => JSON.parse(read(name).toString());
 const VALID = new Set(Object.values(KB_REGIONS));
 
 for (const [label, fullName, liteName] of [
-  ['male', 'models/atlas.json', 'models/atlas-lite-male.json'],
-  ['female', 'models/atlas-female.json', 'models/atlas-lite-female.json'],
+  ['male', '../../assets/anatomy3d/models/atlas.json', 'models/atlas-lite-male.json'],
+  ['female', '../../assets/anatomy3d/models/atlas-female.json', 'models/atlas-lite-female.json'],
 ]) {
   const full = json(fullName);
   const lite = json(liteName);
