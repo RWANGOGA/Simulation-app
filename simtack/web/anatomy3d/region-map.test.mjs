@@ -86,7 +86,7 @@ function record(region) {
 }
 
 for (const [label, file] of [['male', 'atlas.json'], ['female', 'atlas-female.json']]) {
-  const atlas = JSON.parse(readFileSync(join(here, 'models', file), 'utf8'));
+  const atlas = JSON.parse(readFileSync(join(here, '../../assets/anatomy3d/models', file), 'utf8'));
   const overallBounds = computeOverallBounds(atlas.parts);
 
   // 1. Every named part, at its own bounds center.

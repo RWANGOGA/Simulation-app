@@ -32,18 +32,13 @@ void main() {
       'viewer.html',
       'viewer.js',
       'region-map.js',
-      'models/atlas.json',
+      'vendor/three/addons/libs/meshopt_decoder.module.js',
       'models/atlas-lite-male.json',
       'models/skin-male.bin.gz',
-      'models/atlas-female.json',
       'models/atlas-lite-female.json',
       'models/skin-female.bin.gz',
-      'models/female-10.bin.gz',
-      'models/female-11.bin.gz',
-      'models/female-12.bin.gz',
-      'models/female-13.bin.gz',
-      'models/female-14.bin.gz',
-      'models/female-15.bin.gz',
+      'models/atlas-layers-male.json',
+      'models/atlas-layers-female.json',
     ]) {
       final source = File('assets/anatomy3d/$name').readAsBytesSync();
       final served = File('web/anatomy3d/$name').readAsBytesSync();
@@ -51,9 +46,9 @@ void main() {
     }
   });
 
-  test('the female atlas contains full-body systems, not organ-only fragments', () {
+  test('the female layer manifest contains full-body systems, not organ-only fragments', () {
     final manifest = jsonDecode(
-      File('web/anatomy3d/models/atlas-female.json').readAsStringSync(),
+      File('web/anatomy3d/models/atlas-layers-female.json').readAsStringSync(),
     ) as Map<String, dynamic>;
     final parts = (manifest['parts'] as List).cast<Map<String, dynamic>>();
     final chunks = (manifest['chunks'] as List).cast<Map<String, dynamic>>();
@@ -94,7 +89,7 @@ void main() {
     expect(span('arterial', 0), greaterThan(0.6),
         reason: 'arterial system should span both arms/body width');
 
-    // Every referenced chunk file must exist in both copies.
+    // Every referenced pack must exist in both copies.
     for (final chunk in chunks) {
       final gz = chunk['gzip'] as String;
       final web = File('web/anatomy3d/$gz');
@@ -103,6 +98,50 @@ void main() {
       expect(asset.existsSync(), isTrue, reason: '$gz missing from assets');
       expect(asset.readAsBytesSync(), web.readAsBytesSync(),
           reason: '$gz drifted between copies');
+    }
+  });
+
+  test('both bodies list every layer at two detail levels, and the cache fetches them', () {
+    for (final sex in ['male', 'female']) {
+      final manifest = jsonDecode(
+        File('web/anatomy3d/models/atlas-layers-$sex.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      expect(manifest['format'], 'meshopt-v2');
+      final chunks = (manifest['chunks'] as List).cast<Map<String, dynamic>>();
+      for (final layer in ['veins', 'arteries', 'muscles', 'deep']) {
+        for (final level in ['lo', 'hi']) {
+          expect(
+            chunks.where((c) => c['layer'] == layer && c['level'] == level),
+            hasLength(1),
+            reason: '$sex $layer/$level pack missing from the manifest',
+          );
+        }
+      }
+      // The coarse packs are what a tap waits for, so they must stay small.
+      for (final layer in ['veins', 'arteries', 'muscles']) {
+        final lo = chunks.firstWhere((c) => c['layer'] == layer && c['level'] == 'lo');
+        expect(lo['gzipBytes'] as int, lessThan(1500 * 1024),
+            reason: '$sex $layer lo pack is too big to appear quickly');
+      }
+      final urls = AnatomyOfflineCache.chunkUrlsFromManifest(manifest)
+          .map(AnatomyOfflineCache.resolveAssetPath);
+      expect(urls, hasLength(8));
+      expect(urls.every((u) => u.startsWith('anatomy3d/models/layers/')), isTrue);
+    }
+  });
+
+  test('every part keeps a coarse mesh and full parts are never listed twice', () {
+    for (final sex in ['male', 'female']) {
+      final manifest = jsonDecode(
+        File('web/anatomy3d/models/atlas-layers-$sex.json').readAsStringSync(),
+      ) as Map<String, dynamic>;
+      for (final part in (manifest['parts'] as List).cast<Map<String, dynamic>>()) {
+        final lo = part['lo'] as Map<String, dynamic>?;
+        expect(lo, isNotNull, reason: '${part['id']} has no coarse mesh');
+        if (lo!['full'] == true) {
+          expect(part['hi'], isNull, reason: '${part['id']} stored twice');
+        }
+      }
     }
   });
 }

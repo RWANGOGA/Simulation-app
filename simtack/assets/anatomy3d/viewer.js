@@ -27,6 +27,7 @@
 
 import * as THREE from './vendor/three/three.module.js';
 import { OrbitControls } from './vendor/three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from './vendor/three/addons/libs/meshopt_decoder.module.js';
 import { resolveKbRegion } from './region-map.js';
 
 // This is a general pain-triage app, not an anatomy course — reproductive
@@ -208,7 +209,9 @@ function computeOverallBounds(parts) {
 function disposeMeshes(meshes) {
   for (const mesh of meshes) {
     mesh.geometry.dispose();
-    mesh.material.dispose();
+    // Layer meshes share one material per body system; those are released
+    // together when the body changes (see resetLayers), not mesh by mesh.
+    if (!mesh.userData.sharedMaterial) mesh.material.dispose();
     scene.remove(mesh);
   }
 }
@@ -380,33 +383,269 @@ for (const button of layerButtons) {
   button.addEventListener('click', () => {
     activeLayer = button.dataset.layer;
     applyLayerVisibility();
+    ensureLayers(LAYERS_FOR[activeLayer]);
+    updateLayerStatus();
   });
 }
 
-// Fast path: show the ~1 MB skin silhouette first, then bring in the full
-// atlas once the body is already on screen. The upgrade is quiet — no
-// spinner, no progress line — so a patient tapping a body never sees it
-// disappear behind a loading overlay again.
-let upgradeTimer = null;
-function loadWithUpgrade(name) {
-  if (upgradeTimer !== null) {
-    clearTimeout(upgradeTimer);
-    upgradeTimer = null;
+// ---------------------------------------------------------------------------
+// Layer packs
+//
+// The skin is the lite atlas above. Muscles, veins, arteries and the deeper
+// structures live in separate packs (see scripts/build_anatomy_layers.py), each
+// at two detail levels:
+//
+//   lo  roughly a fifth of the triangles — well under 1 MB for each of
+//       veins, arteries and muscles — shown the moment it arrives;
+//   hi  full detail, swapped in quietly afterwards, part by part.
+//
+// Tapping a layer fetches only that layer. Everything else is prefetched in the
+// background, in the order a patient is most likely to ask for it, and every
+// file is also warmed into the offline cache by the Flutter app, so the same
+// packs serve online and offline use.
+// ---------------------------------------------------------------------------
+
+const LAYERS_FOR = {
+  skin: [],
+  muscles: ['muscles'],
+  veins: ['veins'],
+  arteries: ['arteries'],
+  all: ['veins', 'arteries', 'muscles', 'deep'],
+};
+const LAYER_LABEL = {
+  muscles: 'muscles', veins: 'veins', arteries: 'arteries', deep: 'deeper structures',
+};
+// Cheap first so every layer button works quickly, then the detail.
+const PREFETCH_ORDER = [
+  ['veins', 'lo'], ['arteries', 'lo'], ['muscles', 'lo'],
+  ['veins', 'hi'], ['arteries', 'hi'], ['muscles', 'hi'],
+  ['deep', 'lo'], ['deep', 'hi'],
+];
+
+const layerStatusEl = document.getElementById('layer-status');
+const sharedMaterials = new Map();
+let layerToken = 0;
+let layers = null; // { token, name, manifest, base, packs, meshByPart }
+
+function sharedMaterial(system) {
+  let material = sharedMaterials.get(system);
+  if (!material) {
+    material = new THREE.MeshStandardMaterial({
+      color: SYSTEM_COLORS[system] || '#c9b7a6',
+      metalness: 0.05,
+      roughness: 0.6,
+      side: THREE.DoubleSide,
+    });
+    sharedMaterials.set(system, material);
   }
+  return material;
+}
+
+function resetLayers() {
+  layerToken++;
+  layers = null;
+  for (const material of sharedMaterials.values()) material.dispose();
+  sharedMaterials.clear();
+  if (layerStatusEl) layerStatusEl.hidden = true;
+}
+
+// Rebuilds one mesh from its meshopt streams: positions are uint16 inside the
+// part's own bounds, normals are int16 with their low bits dropped.
+function buildLayerMesh(manifest, part, record, bytes, partIndex) {
+  const stride = manifest.vertexStride;
+  const vertices = new Uint8Array(record.vertexCount * stride);
+  MeshoptDecoder.decodeGltfBuffer(
+    vertices, record.vertexCount, stride,
+    bytes.subarray(record.vertexOffset, record.vertexOffset + record.vertexBytes),
+    'ATTRIBUTES', 'NONE');
+  const indexBytes = new Uint8Array(record.indexCount * record.indexSize);
+  MeshoptDecoder.decodeGltfBuffer(
+    indexBytes, record.indexCount, record.indexSize,
+    bytes.subarray(record.indexOffset, record.indexOffset + record.indexBytes),
+    'TRIANGLES', 'NONE');
+
+  const u16 = new Uint16Array(vertices.buffer);
+  const i16 = new Int16Array(vertices.buffer);
+  const top = (1 << manifest.positionBits) - 1;
+  const shift = manifest.normalShift;
+  const [lo, hi] = part.bounds;
+  const scale = [0, 1, 2].map((k) => ((hi[k] - lo[k]) || 1) / top);
+  const positions = new Float32Array(record.vertexCount * 3);
+  const normals = new Int16Array(record.vertexCount * 3);
+  const words = stride / 2;
+  for (let v = 0; v < record.vertexCount; v++) {
+    const base = v * words;
+    for (let k = 0; k < 3; k++) {
+      positions[v * 3 + k] = lo[k] + u16[base + k] * scale[k];
+      normals[v * 3 + k] = i16[base + 4 + k] << shift;
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3, true));
+  const indices = record.indexSize === 2
+    ? new Uint16Array(indexBytes.buffer)
+    : new Uint32Array(indexBytes.buffer);
+  geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+
+  const mesh = new THREE.Mesh(geometry, sharedMaterial(part.system));
+  mesh.userData.partIndex = partIndex;
+  mesh.userData.system = part.system;
+  mesh.userData.sharedMaterial = true;
+  mesh.visible = visibleForSystem(part.system);
+  return mesh;
+}
+
+function packEntry(layer, level) {
+  return layers?.packs.get(`${layer}:${level}`);
+}
+
+// Loads one pack (a layer at one detail level) once; later calls share it. A
+// failure is remembered so the patient sees why, and forgotten on the next
+// tap so a reconnect can fix it.
+function loadPack(layer, level) {
+  const state = layers;
+  if (!state) return Promise.resolve();
+  const key = `${layer}:${level}`;
+  const existing = state.packs.get(key);
+  if (existing && existing.status !== 'failed') return existing.promise;
+
+  const chunk = state.manifest.chunks.find((c) => c.layer === layer && c.level === level);
+  if (!chunk) return Promise.resolve();
+  const entry = { status: 'loading', error: null };
+  entry.promise = (async () => {
+    performance.mark(`atomybridge-${layer}-${level}-start`);
+    // Full detail must never land before the coarse mesh it replaces, or the
+    // late coarse pack would overwrite it.
+    if (level === 'hi') await loadPack(layer, 'lo');
+    await MeshoptDecoder.ready;
+    const bytes = new Uint8Array(await decodeChunk(chunk));
+    if (state.token !== layerToken) return;
+
+    const built = [];
+    state.manifest.parts.forEach((part, i) => {
+      if (part.layer !== layer) return;
+      const record = level === 'lo' ? part.lo : part.hi;
+      if (!record) return;
+      built.push([i, buildLayerMesh(state.manifest, part, record, bytes, state.base + i)]);
+    });
+    if (state.token !== layerToken) {
+      disposeMeshes(built.map(([, mesh]) => mesh));
+      return;
+    }
+
+    // Swap detail in one step: the coarse mesh of a part is replaced by its
+    // full one in the same frame, so nothing flickers or goes missing.
+    const replaced = new Set();
+    for (const [i, mesh] of built) {
+      const previous = state.meshByPart.get(i);
+      if (previous) replaced.add(previous);
+      state.meshByPart.set(i, mesh);
+      scene.add(mesh);
+    }
+    if (replaced.size > 0) {
+      disposeMeshes(replaced);
+      currentMeshes = currentMeshes.filter((mesh) => !replaced.has(mesh));
+    }
+    for (const [, mesh] of built) currentMeshes.push(mesh);
+    entry.status = 'ready';
+    performance.mark(`atomybridge-${layer}-${level}-ready`);
+    applyLayerVisibility();
+  })().catch((error) => {
+    entry.status = 'failed';
+    entry.error = error;
+  }).finally(updateLayerStatus);
+  state.packs.set(key, entry);
+  return entry.promise;
+}
+
+// Fetch what a layer needs: the coarse level first, then its full detail.
+function ensureLayers(names) {
+  for (const layer of names) {
+    loadPack(layer, 'lo').then(() => loadPack(layer, 'hi'));
+  }
+}
+
+// The small pill under the layer bar: busy while the layer the patient asked
+// for has no geometry yet, and honest when it cannot be fetched.
+function updateLayerStatus() {
+  if (!layerStatusEl) return;
+  const wanted = LAYERS_FOR[activeLayer];
+  const waiting = [];
+  let failed = null;
+  for (const layer of wanted) {
+    const entry = packEntry(layer, 'lo');
+    if (!entry || entry.status === 'loading') waiting.push(layer);
+    else if (entry.status === 'failed') failed = layer;
+  }
+  if (failed) {
+    layerStatusEl.textContent =
+      `The ${LAYER_LABEL[failed]} are not saved on this device yet. Connect once to download them.`;
+    layerStatusEl.hidden = false;
+  } else if (waiting.length > 0) {
+    layerStatusEl.textContent = `Loading ${LAYER_LABEL[waiting[0]]}…`;
+    layerStatusEl.hidden = false;
+  } else {
+    layerStatusEl.hidden = true;
+  }
+}
+
+// Warms the remaining packs without ever competing with a layer the patient
+// asked for. Quiet on failure (offline, or the pack is simply not cached yet),
+// and skipped on connections that ask to save data.
+async function prefetchLayers(state) {
+  if (navigator.connection?.saveData) return;
+  for (const [layer, level] of PREFETCH_ORDER) {
+    if (state.token !== layerToken) return;
+    await loadPack(layer, level);
+  }
+}
+
+async function startLayers(name) {
+  const token = ++layerToken;
+  let manifest;
+  try {
+    const response = await fetch(`models/atlas-layers-${name}.json`);
+    if (!response.ok) throw new Error(`models/atlas-layers-${name}.json (${response.status})`);
+    manifest = await response.json();
+  } catch (error) {
+    statusEl.textContent = `Layers unavailable: ${error.message}`;
+    if (token === layerToken) {
+      layerStatusEl.textContent = 'The anatomy layers are not available right now.';
+      layerStatusEl.hidden = activeLayer === 'skin';
+    }
+    return;
+  }
+  if (token !== layerToken) return;
+  if (!MeshoptDecoder.supported) {
+    layerStatusEl.textContent = 'This browser cannot show the anatomy layers.';
+    layerStatusEl.hidden = activeLayer === 'skin';
+    return;
+  }
+
+  const base = currentParts.length;
+  const state = { token, name, manifest, base, packs: new Map(), meshByPart: new Map() };
+  layers = state;
+  // Layer parts are appended after the skin so every mesh keeps one index
+  // into one list, which is what tap resolution reads.
+  currentParts = currentParts.concat(manifest.parts);
+  overallBounds = computeOverallBounds(currentParts);
+
+  ensureLayers(LAYERS_FOR[activeLayer]);
+  updateLayerStatus();
+  // Let the requested layer go first, then warm the rest.
+  setTimeout(() => { prefetchLayers(state).catch(() => {}); }, 400);
+}
+
+// Show the skin silhouette first (well under 1 MB), then bring the layers in.
+function loadWithUpgrade(name) {
+  resetLayers();
+  const mine = layerToken;
   loadAtlas(name, { lite: true }).then(() => {
-    // Try the full atlas even when navigator.onLine is false. The app warms
-    // every full-atlas chunk into the service-worker cache, and that cache is
-    // served offline — skipping this step was why the muscle, vein and artery
-    // buttons went blank on an offline device that had already downloaded
-    // them. If a chunk genuinely is missing, loadAtlas() disposes the partial
-    // meshes and the catch below leaves the lite body in place.
-    upgradeTimer = setTimeout(() => {
-      loadAtlas(name, { quiet: true }).catch((error) => {
-        // Keep the already-visible lite body. A missing full chunk must not
-        // turn a working offline viewer into a failure screen.
-        statusEl.textContent = `Full atlas unavailable: ${error.message}`;
-      });
-    }, 300);
+    // A gender switch while the skin was loading has already moved on.
+    if (mine !== layerToken) return;
+    startLayers(name);
   }, (error) => {
     statusEl.textContent = `Failed to load ${name} atlas: ${error.message}`;
     showLoadFailure();
