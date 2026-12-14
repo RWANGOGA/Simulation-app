@@ -330,7 +330,7 @@ cannot work on web because there is nothing cached yet.
 |---|---|---|
 | Patient intake, body map (2D and 3D), scoring, review, report, history | Works. Everything is read and written through `OfflineRepository` on the device. | Flutter tests; `scripts/check_3d_offline.py` for the 3D body |
 | Sign-in | Cached verifier, 7 days after the last online confirmation. Web sign-in ends when the tab closes, so a closed tab needs the password again (offline too). | `auth_test.dart`, `session_token_storage_test.dart` |
-| QR passport: create, scan, unlock | Works; the sealed card is decrypted on the device. The browser scanner decoder is served with the app (`web/vendor/zxing-library-0.19.1.min.js`) instead of unpkg.com. | `qr_*` tests; decoder served locally *(camera path unverified here)* |
+| QR passport: create, scan, unlock | Works; the sealed card is decrypted on the device. The browser scanner decoder is served with the app (`web/vendor/zxing-library-0.19.1.min.js`) instead of unpkg.com. | `qr_*` tests; decoder decodes a real QR with the network off (headless Chrome); the live camera path is unverified |
 | Anatomy answers | Bundled knowledge base; the model-written wording is optional and falls back to retrieved evidence. | `anatomy_engine` tests |
 | App shell (web) | CanvasKit is bundled (`--no-web-resources-cdn`) and `index.html` loads nothing from a CDN. | `anatomy_offline_cache_test.dart` |
 | Practitioner and admin dashboards | Read from this device or a labelled cached snapshot. Admin actions (approve, deactivate, change role) and anything that must be confirmed by the server need a connection and say so. | `practitioner_analytics`, `admin_repository` tests |
@@ -931,8 +931,10 @@ authoring environment and are confirmed only by the CI run on `main`.
   cache also fetches it, `model-viewer` and the body models up front instead of
   after each screen was first opened (flag `anatomy3d.layers_cached.v3`). New
   tests fail if `index.html` loads from a CDN or the build flag is removed. New
-  README section "Offline readiness". *Dart and workflow changes unverified:
-  the build has not been run here.*
+  README section "Offline readiness". Checked here: the Dart files parse, the
+  bundled decoder decodes a real QR with the network off, and `--no-web-resources-cdn`
+  is a documented flag from Flutter 3.22. *Not run here: the Flutter build, tests
+  and a real camera scan.*
 - **3D viewer polish, tokens and offline check** — "All" now shows after about
   4 s instead of 11 to 19 s (requested coarse packs go first, detail waits and
   loads one pack at a time, the layer manifest downloads alongside the skin, and
