@@ -467,7 +467,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
         : t.riskAssessmentPendingLabel;
     final tierColor = _passportTier == null
         ? null
-        : AppAccent.triageTier(context, _passportTier!);
+        : AppAccent.triageTier(context, _passportTier);
 
     return Scaffold(
       backgroundColor: AppPalette.scaffold(context),

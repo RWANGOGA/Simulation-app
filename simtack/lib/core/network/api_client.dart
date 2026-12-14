@@ -81,6 +81,15 @@ class SecureTokenStorage implements TokenStorage {
     if (_useSession) {
       _session.delete(_tokenKey);
       _session.delete(_refreshTokenKey);
+      // Best-effort purge of tokens older versions left in localStorage. On
+      // mobile there is no platform binding in a pure unit test, and on the
+      // web the secure store is only the legacy mirror, so a failure here
+      // must never stop the session from being cleared.
+      try {
+        await _storage.delete(key: _tokenKey);
+        await _storage.delete(key: _refreshTokenKey);
+      } catch (_) {}
+      return;
     }
     await _storage.delete(key: _tokenKey);
     await _storage.delete(key: _refreshTokenKey);
