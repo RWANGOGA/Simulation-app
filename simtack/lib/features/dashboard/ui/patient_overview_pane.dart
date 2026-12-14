@@ -30,7 +30,7 @@ import 'practitioner_scaffold.dart';
 /// code field matches every other control on the console.
 OutlineInputBorder _inputBorder(Color color, [double width = 1]) =>
     OutlineInputBorder(
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.chip),
       borderSide: BorderSide(color: color, width: width),
     );
 
@@ -375,7 +375,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               decoration: BoxDecoration(
                 color: GhColors.surfaceSubtle(context),
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
                 border: Border.all(color: GhColors.border(context)),
               ),
               child: Column(
@@ -388,7 +388,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                   const SizedBox(height: 4),
                   Text(_enteredCode,
                       style: GhType.code.copyWith(
-                          fontSize: 18,
+                          fontSize: AppFont.xl,
                           fontWeight: FontWeight.w600,
                           color: GhColors.accent(context),
                           letterSpacing: 2)),
@@ -402,7 +402,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                   border: Border.all(color: GhColors.border(context)),
                 ),
                 child: QrImageView(
@@ -478,7 +478,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                 textAlign: TextAlign.center,
                 style: GhType.meta.copyWith(
                   color: GhColors.fgMuted(context),
-                  fontSize: 11,
+                  fontSize: AppFont.xs,
                 )),
             if (_sessions.isNotEmpty && !passportCarriesRecord(_offlineData ?? '')) ...[
               const SizedBox(height: 12),
@@ -610,7 +610,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.chip),
             child: SizedBox(
               height: 360,
               child: LayoutBuilder(
@@ -700,7 +700,7 @@ class _PatientOverviewScreenState extends State<PatientOverviewScreen> {
                                       ? t.loadingEllipsis
                                       : t.bodyMapEmptyHint,
                                   style: const TextStyle(
-                                      fontSize: 11, color: Colors.white70),
+                                      fontSize: AppFont.xs, color: Colors.white70),
                                 ),
                               ),
                             ),

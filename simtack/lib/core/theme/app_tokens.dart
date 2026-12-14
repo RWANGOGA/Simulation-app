@@ -17,10 +17,38 @@ class AppSpacing {
 }
 
 class AppRadius {
+  static const double xxs = 2;
+  static const double xs = 4;
+  /// Chips, small badges, table cells.
+  static const double chip = 6;
   static const double sm = 8;
+  static const double tile = 10;
   static const double md = 12;
+  static const double card = 14;
   static const double lg = 16;
+  /// Sheets and large panels.
+  static const double sheet = 20;
   static const double xl = 24;
+  /// Fully rounded ends (pills, toggles).
+  static const double pill = 999;
+}
+
+/// The font sizes the screens use inline today, by name. Each value is the exact
+/// number it replaced, so naming them changed no pixel; new text should take its
+/// size from the TextTheme ramp, and these exist for the places that cannot.
+class AppFont {
+  static const double micro = 10;
+  static const double xs = 11;
+  static const double sm = 12;
+  static const double md = 13;
+  static const double base = 14;
+  static const double lead = 15;
+  static const double lg = 16;
+  static const double xl = 18;
+  static const double h3 = 20;
+  static const double h2 = 22;
+  static const double h1 = 24;
+  static const double display = 28;
 }
 
 class AppShadow {

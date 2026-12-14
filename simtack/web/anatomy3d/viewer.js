@@ -523,13 +523,23 @@ function loadPack(layer, level) {
     const bytes = new Uint8Array(await decodeChunk(chunk));
     if (state.token !== layerToken) return;
 
+    // Build in slices so a large pack never freezes rotating or tapping: after
+    // about 10 ms of work, hand the thread back to the browser.
     const built = [];
-    state.manifest.parts.forEach((part, i) => {
-      if (part.layer !== layer) return;
+    let sliceStart = performance.now();
+    const parts = state.manifest.parts;
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (part.layer !== layer) continue;
       const record = level === 'lo' ? part.lo : part.hi;
-      if (!record) return;
+      if (!record) continue;
       built.push([i, buildLayerMesh(state.manifest, part, record, bytes, state.base + i)]);
-    });
+      if (performance.now() - sliceStart > 10) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        if (state.token !== layerToken) break;
+        sliceStart = performance.now();
+      }
+    }
     if (state.token !== layerToken) {
       disposeMeshes(built.map(([, mesh]) => mesh));
       return;
@@ -561,9 +571,26 @@ function loadPack(layer, level) {
 }
 
 // Fetch what a layer needs: the coarse level first, then its full detail.
+// All the coarse packs the patient asked for go first, together; detail only
+// starts once every one of them is on screen, and one pack at a time, so the
+// detail never slows down what was asked for.
 function ensureLayers(names) {
-  for (const layer of names) {
-    loadPack(layer, 'lo').then(() => loadPack(layer, 'hi'));
+  Promise.all(names.map((layer) => loadPack(layer, 'lo'))).then(async () => {
+    for (const layer of names) await loadPack(layer, 'hi');
+  });
+}
+
+// Resolves once every coarse pack for the layer on screen has finished (or
+// failed), so background prefetch never competes with it.
+async function requestedLayersSettled(state) {
+  for (;;) {
+    if (state.token !== layerToken) return;
+    const busy = LAYERS_FOR[activeLayer].some((layer) => {
+      const entry = packEntry(layer, 'lo');
+      return !entry || entry.status === 'loading';
+    });
+    if (!busy) return;
+    await new Promise((resolve) => setTimeout(resolve, 100));
   }
 }
 
@@ -598,17 +625,25 @@ async function prefetchLayers(state) {
   if (navigator.connection?.saveData) return;
   for (const [layer, level] of PREFETCH_ORDER) {
     if (state.token !== layerToken) return;
+    await requestedLayersSettled(state);
     await loadPack(layer, level);
   }
 }
 
-async function startLayers(name) {
+function fetchLayerManifest(name) {
+  return fetch(`models/atlas-layers-${name}.json`).then(async (response) => {
+    if (!response.ok) throw new Error(`models/atlas-layers-${name}.json (${response.status})`);
+    const manifest = await response.json();
+    performance.mark('atomybridge-manifest-parsed');
+    return manifest;
+  });
+}
+
+async function startLayers(name, manifestPromise) {
   const token = ++layerToken;
   let manifest;
   try {
-    const response = await fetch(`models/atlas-layers-${name}.json`);
-    if (!response.ok) throw new Error(`models/atlas-layers-${name}.json (${response.status})`);
-    manifest = await response.json();
+    manifest = await manifestPromise;
   } catch (error) {
     statusEl.textContent = `Layers unavailable: ${error.message}`;
     if (token === layerToken) {
@@ -631,6 +666,7 @@ async function startLayers(name) {
   // into one list, which is what tap resolution reads.
   currentParts = currentParts.concat(manifest.parts);
   overallBounds = computeOverallBounds(currentParts);
+  performance.mark('atomybridge-layers-started');
 
   ensureLayers(LAYERS_FOR[activeLayer]);
   updateLayerStatus();
@@ -642,10 +678,14 @@ async function startLayers(name) {
 function loadWithUpgrade(name) {
   resetLayers();
   const mine = layerToken;
+  // The layer manifest downloads while the skin does, so layers can start the
+  // moment the skin is up. A failure is reported when startLayers awaits it.
+  const manifestPromise = fetchLayerManifest(name);
+  manifestPromise.catch(() => {});
   loadAtlas(name, { lite: true }).then(() => {
     // A gender switch while the skin was loading has already moved on.
     if (mine !== layerToken) return;
-    startLayers(name);
+    startLayers(name, manifestPromise);
   }, (error) => {
     statusEl.textContent = `Failed to load ${name} atlas: ${error.message}`;
     showLoadFailure();

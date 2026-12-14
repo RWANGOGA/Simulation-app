@@ -4,6 +4,7 @@ import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/core/theme/app_palette.dart';
 import '../clinical/retired_factors.dart';
 import '../clinical/risk_engine.dart';
+import '../theme/app_tokens.dart';
 
 /// Renders the backend's risk-score breakdown (the `shap_explanation` JSON
 /// on a TriageResult) as a readable "why this score" list. Anatomical
@@ -50,7 +51,7 @@ class ShapExplanationCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppPalette.inputFill(context),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
         border: Border.all(color: AppPalette.border(context)),
       ),
       child: Column(
@@ -59,7 +60,7 @@ class ShapExplanationCard extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-                fontSize: 11,
+                fontSize: AppFont.xs,
                 fontWeight: FontWeight.bold,
                 color: AppPalette.textMuted(context),
                 letterSpacing: 1),
@@ -87,7 +88,7 @@ class ShapExplanationCard extends StatelessWidget {
                     child: Text(
                       label,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFont.md,
                         color: isConnection
                             ? AppPalette.textPrimary(context)
                             : AppPalette.textSecondary(context),
@@ -104,7 +105,7 @@ class ShapExplanationCard extends StatelessWidget {
                     // read "+-30%".
                     '${shap >= 0 ? '+' : '-'}${(shap.abs() * 100).round()}%',
                     style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFont.sm,
                         fontWeight: FontWeight.bold,
                         color: shap >= 0
                             ? AppPalette.textMuted(context)

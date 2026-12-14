@@ -112,7 +112,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
               children: [
                 pw.Text('Simtack Care',
                     style: pw.TextStyle(
-                        fontSize: 20, fontWeight: pw.FontWeight.bold)),
+                        fontSize: AppFont.h3, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 8),
                 pw.Text('Patient passport · ${widget.patientId}'),
                 pw.SizedBox(height: 20),
@@ -124,7 +124,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 if (sealed)
                   pw.Text('Unlock phrase: $_passportPhrase',
                       style: pw.TextStyle(
-                          fontSize: 18, fontWeight: pw.FontWeight.bold)),
+                          fontSize: AppFont.xl, fontWeight: pw.FontWeight.bold)),
                 pw.SizedBox(height: 4),
                 pw.Text(passportHint(
                     payload: _passportData,
@@ -220,7 +220,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
     await showModalBottomSheet(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) {
         return SafeArea(
@@ -232,7 +232,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 Text(
                   t.shareReportSheetTitle,
                   style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppFont.lg,
                       fontWeight: FontWeight.bold,
                       color: AppPalette.textPrimary(context)),
                 ),
@@ -314,7 +314,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
             const SizedBox(height: 6),
             Text(label,
                 style: TextStyle(
-                    fontSize: 12, color: AppPalette.textSecondary(context))),
+                    fontSize: AppFont.sm, color: AppPalette.textSecondary(context))),
           ],
         ),
       ),
@@ -391,7 +391,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 child: Text(
                   isEmergency ? t.emergencyBannerTitle : t.urgentBannerTitle,
                   style: TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w800, color: accent),
+                      fontSize: AppFont.lg, fontWeight: FontWeight.w800, color: accent),
                 ),
               ),
             ],
@@ -400,7 +400,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
           Text(
             isEmergency ? t.emergencyBannerBody : t.urgentBannerBody,
             style: TextStyle(
-                fontSize: 13,
+                fontSize: AppFont.md,
                 height: 1.35,
                 color: AppPalette.textPrimary(context)),
           ),
@@ -409,7 +409,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
             Text(
               t.escalationReasonsLabel,
               style: TextStyle(
-                  fontSize: 12, fontWeight: FontWeight.w700, color: accent),
+                  fontSize: AppFont.sm, fontWeight: FontWeight.w700, color: accent),
             ),
             const SizedBox(height: 4),
             // Clinical findings stay in the server's wording, matching how the
@@ -494,7 +494,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
               Text(
                 t.reportSubmittedTitle,
                 style: TextStyle(
-                    fontSize: 22,
+                    fontSize: AppFont.h2,
                     fontWeight: FontWeight.bold,
                     color: AppPalette.textPrimary(context)),
               ),
@@ -512,11 +512,11 @@ class _SuccessScreenState extends State<SuccessScreen> {
                       children: [
                         Text(t.patientIdLabel,
                             style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppFont.xs,
                                 color: AppPalette.textMuted(context))),
                         Text(widget.patientId,
                             style: TextStyle(
-                                fontSize: 16,
+                                fontSize: AppFont.lg,
                                 fontWeight: FontWeight.bold,
                                 color: AppPalette.textPrimary(context))),
                       ],
@@ -526,11 +526,11 @@ class _SuccessScreenState extends State<SuccessScreen> {
                       children: [
                         Text(t.timestampLabel,
                             style: TextStyle(
-                                fontSize: 11,
+                                fontSize: AppFont.xs,
                                 color: AppPalette.textMuted(context))),
                         Text(DateTime.now().toString().substring(0, 16),
                             style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppFont.base,
                                 fontWeight: FontWeight.w600,
                                 color: AppPalette.textSecondary(context))),
                       ],
@@ -583,7 +583,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                           Text(
                             t.qrPassportLabel,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppFont.sm,
                               fontWeight: FontWeight.bold,
                               color: AppAccent.primary(context),
                               letterSpacing: 1,
@@ -627,7 +627,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                             t.showQrToHealthWorkerHint,
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppFont.sm,
                               fontWeight: FontWeight.bold,
                               color: AppAccent.primary(context),
                             ),
@@ -659,7 +659,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                                   child: Text(
                                     t.aiAssessmentLabel(riskLabel),
                                     style: TextStyle(
-                                      fontSize: 14,
+                                      fontSize: AppFont.base,
                                       fontWeight: FontWeight.bold,
                                       color: riskColor,
                                     ),
@@ -736,7 +736,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                               needsInternet: t.qrNeedsInternetHint,
                             ),
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFont.xs,
                               color: AppPalette.textMuted(context),
                             ),
                           ),
@@ -794,7 +794,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                           : const Icon(Icons.download, size: 20),
                       label: Text(t.saveButton,
                           style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
+                              fontSize: AppFont.lg, fontWeight: FontWeight.bold)),
                       style: ElevatedButton.styleFrom(
                         // White on `primary` is 1.9:1 in dark mode, where
                         // primary resolves to lavender; the fill token is
@@ -859,7 +859,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
                 child: Text(t.startNewTriageButton,
                     style: TextStyle(
                         color: AppPalette.textMuted(context),
-                        fontSize: 14,
+                        fontSize: AppFont.base,
                         fontWeight: FontWeight.w500)),
               ),
             ],

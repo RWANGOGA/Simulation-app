@@ -3,6 +3,7 @@ import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/core/theme/app_palette.dart';
 import '../../../core/locale/app_languages.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../core/theme/app_tokens.dart';
 
 class LanguagePickerSheet extends StatelessWidget {
   final String currentCode;
@@ -20,7 +21,7 @@ class LanguagePickerSheet extends StatelessWidget {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       child: SafeArea(
         child: Padding(
@@ -32,7 +33,7 @@ class LanguagePickerSheet extends StatelessWidget {
               Text(
                 t.chooseLanguageTitle,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: AppFont.xl,
                   fontWeight: FontWeight.bold,
                   color: AppPalette.textPrimary(context),
                 ),

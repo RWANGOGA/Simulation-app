@@ -196,7 +196,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
             style: TextStyle(
                 color: AppPalette.textPrimary(context),
                 fontWeight: FontWeight.bold,
-                fontSize: 18)),
+                fontSize: AppFont.xl)),
         centerTitle: true,
         actions: [
           TextButton.icon(
@@ -233,11 +233,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     children: [
                       Text(t.anonymousPatientLabel,
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFont.xs,
                               color: AppPalette.textMuted(context))),
                       Text(t.idGeneratedOnSubmitLabel,
                           style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppFont.base,
                               fontWeight: FontWeight.w600,
                               color: AppAccent.primary(context))),
                     ],
@@ -247,11 +247,11 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     children: [
                       Text(t.timestampLabel,
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFont.xs,
                               color: AppPalette.textMuted(context))),
                       Text(_timestamp,
                           style: TextStyle(
-                              fontSize: 14,
+                              fontSize: AppFont.base,
                               fontWeight: FontWeight.w600,
                               color: AppPalette.textSecondary(context))),
                     ],
@@ -269,7 +269,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 children: [
                   Text(t.clinicalSummaryTitle,
                       style: TextStyle(
-                          fontSize: 20,
+                          fontSize: AppFont.h3,
                           fontWeight: FontWeight.bold,
                           color: AppPalette.textPrimary(context))),
                   const SizedBox(height: 16),
@@ -286,7 +286,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                             Text(
                               t.painPointNumberLabel(index + 1),
                               style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFont.md,
                                   fontWeight: FontWeight.bold,
                                   color: AppAccent.primary(context)),
                             ),
@@ -349,12 +349,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                           children: [
                                             Text(entry.key,
                                                 style: TextStyle(
-                                                    fontSize: 11,
+                                                    fontSize: AppFont.xs,
                                                     color: AppPalette.textMuted(
                                                         context))),
                                             Text(entry.value,
                                                 style: TextStyle(
-                                                    fontSize: 13,
+                                                    fontSize: AppFont.md,
                                                     fontWeight: FontWeight.w600,
                                                     color:
                                                         AppPalette.textPrimary(
@@ -377,7 +377,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   Text(
                     t.consentSubmitNotice,
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFont.md,
                         color: AppPalette.textMuted(context),
                         fontStyle: FontStyle.italic),
                   ),
@@ -436,7 +436,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 children: [
                                     Text(t.submitButton,
                                         style: const TextStyle(
-                                            fontSize: 16,
+                                            fontSize: AppFont.lg,
                                             fontWeight: FontWeight.bold,
                                             color: AppAccent.onPrimary)),
                                     const SizedBox(width: AppSpacing.sm),
@@ -471,12 +471,12 @@ class _ReviewScreenState extends State<ReviewScreen> {
             children: [
               Text(label,
                   style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppFont.sm,
                       color: AppPalette.textMuted(context),
                       fontWeight: FontWeight.w500)),
               Text(value,
                   style: TextStyle(
-                      fontSize: 16,
+                      fontSize: AppFont.lg,
                       fontWeight: FontWeight.bold,
                       color: AppPalette.textPrimary(context))),
             ],

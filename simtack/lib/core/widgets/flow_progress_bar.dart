@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:simtack/core/theme/app_accent.dart';
 import 'package:simtack/core/theme/app_palette.dart';
+import '../theme/app_tokens.dart';
 
 /// A slim step indicator for the patient-facing triage flow (Welcome →
 /// Patient Info → Body Map → Pain Details → Review → Success), so a
@@ -41,7 +42,7 @@ class FlowProgressBar extends StatelessWidget {
                   color: i <= currentStep
                       ? AppAccent.primary(context)
                       : AppPalette.border(context),
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(AppRadius.xxs),
                 ),
               ),
             ),

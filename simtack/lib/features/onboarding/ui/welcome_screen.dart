@@ -143,7 +143,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       backgroundColor: AppPalette.surface(context),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) => StatefulBuilder(
         builder: (context, setSheetState) => SafeArea(
@@ -156,7 +156,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 child: Text(
                   t.savedDraftsTitle,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: AppFont.xl,
                     fontWeight: FontWeight.bold,
                     color: AppPalette.textPrimary(context),
                   ),
@@ -177,7 +177,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       title: Text(
                         _draftSubtitle(draft),
                         style: TextStyle(
-                            fontSize: 13,
+                            fontSize: AppFont.md,
                             color: AppPalette.textPrimary(context)),
                       ),
                       trailing: IconButton(
@@ -265,7 +265,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         Text(
           t.welcomeDescription,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppFont.lead,
             height: 1.5,
             color: AppPalette.textMuted(context),
           ),
@@ -324,7 +324,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(fontSize: 12, color: AppPalette.textMuted(context)),
+          style: TextStyle(fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
         ),
       ],
     );
@@ -363,7 +363,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 Text(
                   _draftSubtitle(draft),
                   style: TextStyle(
-                      fontSize: 12, color: AppPalette.textMuted(context)),
+                      fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
                 ),
               ],
             ),
@@ -430,7 +430,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.md, vertical: AppSpacing.sm),
             textStyle:
-                const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                const TextStyle(fontSize: AppFont.md, fontWeight: FontWeight.w600),
           ),
         ),
         IconButton(
@@ -474,7 +474,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             child: Text(
               t.continueButton,
               style: const TextStyle(
-                fontSize: 18,
+                fontSize: AppFont.xl,
                 fontWeight: FontWeight.w600,
                 color: AppAccent.onPrimary,
               ),
@@ -488,7 +488,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             t.privacyCaption,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFont.sm,
               color: AppPalette.textMuted(context),
             ),
           ),

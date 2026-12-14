@@ -898,6 +898,17 @@ authoring environment and are confirmed only by the CI run on `main`.
 
 ### December 2026
 
+- **3D viewer polish, tokens and offline check** — "All" now shows after about
+  4 s instead of 11 to 19 s (requested coarse packs go first, detail waits and
+  loads one pack at a time, the layer manifest downloads alongside the skin, and
+  large packs are built in 10 ms slices so rotating never freezes). The missing
+  head muscles are a data gap: the source atlas holds only the eye muscles, so
+  nothing was dropped. All 45 numeric radii and 206 of the font sizes are now
+  `AppRadius` / `AppFont` members with the same values, so no pixel moved; the
+  ratchets are 0 radii and at most 8 font sizes. `scripts/check_3d_offline.py`
+  warms a service worker from the Dart cache list, goes offline and taps every
+  layer for both bodies; it passed with no failed requests. *Dart changes
+  unverified.*
 - **Web sign-in ends when the tab closes** — in a browser the auth and refresh
   tokens were kept in `localStorage` (what `flutter_secure_storage` falls back
   to on web), so a practitioner stayed signed in after closing the tab. They now
@@ -948,8 +959,7 @@ authoring environment and are confirmed only by the CI run on `main`.
 ### Still to do
 
 Luganda/Swahili overflow and screen reader labels, backend rate limiting and admin-action tests, offline sync
-conflict tests, hosting the web scanner decoder over HTTPS, and moving the last
-inline font sizes and radii onto theme tokens.
+conflict tests, an idle timeout for the web session, and hosting the web scanner decoder over HTTPS.
 
 ---
 

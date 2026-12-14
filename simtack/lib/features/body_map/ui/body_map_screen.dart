@@ -379,7 +379,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
         title: Text(
           t.bodyMapSelectPainTitle,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: AppFont.xl,
             fontWeight: FontWeight.bold,
             color: AppPalette.textPrimary(context),
           ),
@@ -498,7 +498,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                                       decoration: BoxDecoration(
                                         color: AppPalette.surface(context)
                                             .withOpacity(0.92),
-                                        borderRadius: BorderRadius.circular(20),
+                                        borderRadius: BorderRadius.circular(AppRadius.sheet),
                                         boxShadow: [
                                           BoxShadow(
                                             color:
@@ -519,7 +519,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                                           Text(
                                             'Rotate to look around, tap where it hurts',
                                             style: TextStyle(
-                                              fontSize: 12,
+                                              fontSize: AppFont.sm,
                                               fontWeight: FontWeight.w600,
                                               color: AppPalette.textSecondary(
                                                   context),
@@ -560,7 +560,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                                       decoration: BoxDecoration(
                                         color: AppPalette.textPrimary(context)
                                             .withOpacity(0.92),
-                                        borderRadius: BorderRadius.circular(10),
+                                        borderRadius: BorderRadius.circular(AppRadius.tile),
                                       ),
                                       child: Text(
                                         _tapLabel!.text,
@@ -569,7 +569,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                                         overflow: TextOverflow.ellipsis,
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 12,
+                                          fontSize: AppFont.sm,
                                           fontWeight: FontWeight.w600,
                                         ),
                                       ),
@@ -627,7 +627,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                               : t.continueToPainDetailsButton(
                                   _painPoints.length),
                           style: const TextStyle(
-                            fontSize: 16,
+                            fontSize: AppFont.lg,
                             fontWeight: FontWeight.bold,
                             color: AppAccent.onPrimary,
                           ),
@@ -697,7 +697,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                 child: Text(
                   t.bodyMapHelpTitle,
                   style: TextStyle(
-                    fontSize: 18,
+                    fontSize: AppFont.xl,
                     fontWeight: FontWeight.bold,
                     color: AppPalette.textPrimary(context),
                   ),
@@ -730,7 +730,7 @@ class _BodyMapScreenState extends State<BodyMapScreen> {
                 style: TextStyle(
                   color: AppAccent.primary(context),
                   fontWeight: FontWeight.bold,
-                  fontSize: 15,
+                  fontSize: AppFont.lead,
                 ),
               ),
             ),
@@ -813,7 +813,7 @@ class _SelectedLocationsPageState extends State<_SelectedLocationsPage> {
       context: context,
       backgroundColor: AppPalette.surface(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
       ),
       builder: (sheetContext) {
         return PointerInterceptor(
@@ -829,7 +829,7 @@ class _SelectedLocationsPageState extends State<_SelectedLocationsPage> {
                   child: Text(
                     t.selectPainLocationTitle,
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: AppFont.xl,
                       fontWeight: FontWeight.bold,
                       color: AppPalette.textPrimary(context),
                     ),
@@ -899,7 +899,7 @@ class _SelectedLocationsPageState extends State<_SelectedLocationsPage> {
         title: Text(
           t.painLocationsSheetTitle,
           style: TextStyle(
-            fontSize: 18,
+            fontSize: AppFont.xl,
             fontWeight: FontWeight.bold,
             color: AppPalette.textPrimary(context),
           ),
@@ -963,7 +963,7 @@ class _SelectedLocationsPageState extends State<_SelectedLocationsPage> {
                                             '${index + 1}',
                                             style: const TextStyle(
                                               color: AppAccent.onPrimary,
-                                              fontSize: 12,
+                                              fontSize: AppFont.sm,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
@@ -973,7 +973,7 @@ class _SelectedLocationsPageState extends State<_SelectedLocationsPage> {
                                           child: Text(
                                             point.region,
                                             style: TextStyle(
-                                              fontSize: 14,
+                                              fontSize: AppFont.base,
                                               fontWeight: FontWeight.bold,
                                               color: AppPalette.textPrimary(
                                                   context),

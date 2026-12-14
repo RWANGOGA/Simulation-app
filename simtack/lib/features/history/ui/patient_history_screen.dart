@@ -78,7 +78,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
       context: context,
       backgroundColor: AppPalette.surface(context),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) {
         Doctor? doctor;
@@ -113,7 +113,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                     height: 4,
                     decoration: BoxDecoration(
                       color: AppPalette.border(context),
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.xxs),
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -127,7 +127,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                   Text(
                     doctor?.fullName ?? 'Practitioner',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: AppFont.xl,
                       fontWeight: FontWeight.bold,
                       color: AppPalette.textPrimary(context),
                     ),
@@ -135,7 +135,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                   Text(
                     doctor?.email ?? error ?? '',
                     style: TextStyle(
-                        fontSize: 13, color: AppPalette.textMuted(context)),
+                        fontSize: AppFont.md, color: AppPalette.textMuted(context)),
                   ),
                   const SizedBox(height: 24),
                   SizedBox(
@@ -237,7 +237,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                             session['body_region'] ?? 'Unknown Location',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                                fontSize: AppFont.lg,
                                 color: AppPalette.textPrimary(context)),
                           ),
                           subtitle: Padding(
@@ -245,7 +245,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                             child: Text(
                               formattedDate,
                               style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFont.md,
                                   color: AppPalette.textMuted(context)),
                             ),
                           ),
@@ -263,7 +263,7 @@ class _PatientHistoryScreenState extends State<PatientHistoryScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.bold,
                                   color: riskColor,
-                                  fontSize: 12),
+                                  fontSize: AppFont.sm),
                             ),
                           ),
                           onTap: () {

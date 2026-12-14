@@ -115,7 +115,7 @@ class ShapExplanationWidget extends StatelessWidget {
           Text(
             t.whyThisScoreTitle,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: AppFont.base,
               fontWeight: FontWeight.w600,
               color: AppPalette.textPrimary(context),
             ),
@@ -125,12 +125,12 @@ class ShapExplanationWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: posColor.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
             ),
             child: Text(
               t.factorCountLabel(factors.length),
               style: TextStyle(
-                fontSize: 11,
+                fontSize: AppFont.xs,
                 fontWeight: FontWeight.bold,
                 color: posColor,
               ),
@@ -221,14 +221,14 @@ class ShapExplanationWidget extends StatelessWidget {
           height: 8,
           decoration: BoxDecoration(
             color: color,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           label,
           style:
-              TextStyle(fontSize: 12, color: AppPalette.textSecondary(context)),
+              TextStyle(fontSize: AppFont.sm, color: AppPalette.textSecondary(context)),
         ),
       ],
     );
@@ -276,13 +276,13 @@ class _ShapFactorRow extends StatelessWidget {
                 child: Text(
                   factor.label,
                   style: TextStyle(
-                      fontSize: 13, color: AppPalette.textPrimary(context)),
+                      fontSize: AppFont.md, color: AppPalette.textPrimary(context)),
                 ),
               ),
               Text(
                 valueLabel,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFont.md,
                   fontWeight: FontWeight.bold,
                   color: barColor,
                 ),
@@ -291,7 +291,7 @@ class _ShapFactorRow extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             child: Stack(
               children: [
                 Container(height: 8, color: AppPalette.subtleFill(context)),
@@ -302,7 +302,7 @@ class _ShapFactorRow extends StatelessWidget {
                     height: 8,
                     decoration: BoxDecoration(
                       color: barColor,
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(AppRadius.xs),
                     ),
                   ),
                 ),
@@ -375,7 +375,7 @@ class CompactShapExplanationWidget extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
         border: Border.all(color: AppPalette.border(context)),
       ),
       child: Column(
@@ -389,7 +389,7 @@ class CompactShapExplanationWidget extends StatelessWidget {
               Text(
                 t.whyThisScoreTitle,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFont.xs,
                   fontWeight: FontWeight.bold,
                   color: AppPalette.textMuted(context),
                   letterSpacing: 1,
@@ -410,7 +410,7 @@ class CompactShapExplanationWidget extends StatelessWidget {
               child: Text(
                 t.moreFactorsLabel(factors.length - maxFactors),
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFont.xs,
                   color: AppPalette.textDisabled(context),
                   fontStyle: FontStyle.italic,
                 ),
@@ -463,7 +463,7 @@ class _CompactFactorRow extends StatelessWidget {
                 child: Text(
                   factor.label,
                   style: TextStyle(
-                      fontSize: 11, color: AppPalette.textSecondary(context)),
+                      fontSize: AppFont.xs, color: AppPalette.textSecondary(context)),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -471,7 +471,7 @@ class _CompactFactorRow extends StatelessWidget {
               Text(
                 valueLabel,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFont.xs,
                   fontWeight: FontWeight.w600,
                   color: barColor,
                 ),
@@ -480,7 +480,7 @@ class _CompactFactorRow extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           ClipRRect(
-            borderRadius: BorderRadius.circular(2),
+            borderRadius: BorderRadius.circular(AppRadius.xxs),
             child: Stack(
               children: [
                 Container(height: 5, color: AppPalette.subtleFill(context)),
@@ -491,7 +491,7 @@ class _CompactFactorRow extends StatelessWidget {
                     height: 5,
                     decoration: BoxDecoration(
                       color: barColor,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.xxs),
                     ),
                   ),
                 ),

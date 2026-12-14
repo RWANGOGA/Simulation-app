@@ -6,6 +6,7 @@ import '../../../core/theme/app_page_route.dart';
 import '../../../core/theme/github_kit.dart';
 import '../../../core/theme/github_palette.dart';
 import '../../dashboard/ui/practitioner_dashboard_screen.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// Self-service signup for medical practitioners, in Primer.
 ///
@@ -89,7 +90,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         borderSide: BorderSide(color: color, width: width),
       );
 

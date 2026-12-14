@@ -52,7 +52,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
         title: Text(
           'Display & Accessibility',
           style: TextStyle(
-            fontSize: 18,
+            fontSize: AppFont.xl,
             fontWeight: FontWeight.bold,
             color: AppPalette.textPrimary(context),
           ),
@@ -105,7 +105,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                               label: Text(
                                 _scaleLabels[scale] ?? '${scale}x',
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: AppFont.md,
                                   color: controller.fontScale == scale
                                       ? Colors.white
                                       : AppPalette.textSecondary(context),
@@ -122,7 +122,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                   Text(
                     'Changes the size of text everywhere in the app.',
                     style: TextStyle(
-                        fontSize: 12, color: AppPalette.textMuted(context)),
+                        fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
                   ),
                 ],
               ),
@@ -180,7 +180,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                     title: Text(
                       'App Language',
                       style: TextStyle(
-                        fontSize: 15,
+                        fontSize: AppFont.lead,
                         fontWeight: FontWeight.w600,
                         color: AppPalette.textPrimary(context),
                       ),
@@ -188,7 +188,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                     subtitle: Text(
                       _languageName(context, currentCode),
                       style: TextStyle(
-                          fontSize: 13, color: AppPalette.textMuted(context)),
+                          fontSize: AppFont.md, color: AppPalette.textMuted(context)),
                     ),
                     trailing: Icon(Icons.chevron_right,
                         color: AppAccent.primary(context)),
@@ -198,7 +198,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
                         backgroundColor: Colors.white,
                         shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.vertical(
-                                top: Radius.circular(20))),
+                                top: Radius.circular(AppRadius.sheet))),
                         builder: (ctx) => LanguagePickerSheet(
                           currentCode: currentCode,
                           onChanged: (code) async {
@@ -223,7 +223,7 @@ class AccessibilitySettingsScreen extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: AppFont.sm,
           letterSpacing: 1.5,
           fontWeight: FontWeight.bold,
           color: AppPalette.textMuted(context),
@@ -301,14 +301,14 @@ class AccessibilitySettingsScreen extends StatelessWidget {
       title: Text(
         title,
         style: TextStyle(
-          fontSize: 15,
+          fontSize: AppFont.lead,
           fontWeight: FontWeight.w600,
           color: AppPalette.textPrimary(context),
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: TextStyle(fontSize: 12, color: AppPalette.textMuted(context)),
+        style: TextStyle(fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
       ),
     );
   }

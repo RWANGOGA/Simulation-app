@@ -14,6 +14,7 @@ import '../../settings/ui/accessibility_settings_screen.dart';
 import '../../history/ui/practitioner_session_history_screen.dart';
 import '../../profile/ui/practitioner_profile_screen.dart';
 import '../../admin/ui/admin_console_screen.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// The practitioner console's left navigation, in GitHub's sidebar idiom:
 /// a white rail separated by a one-pixel border, small section captions, and
@@ -187,7 +188,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
         style: GhType.meta.copyWith(
           color: GhColors.fgMuted(context),
           fontWeight: FontWeight.w600,
-          fontSize: 11,
+          fontSize: AppFont.xs,
           letterSpacing: 0.6,
         ),
       ),
@@ -205,7 +206,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: GhColors.headerBg(context),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
             ),
             child: Icon(
               Icons.monitor_heart_outlined,
@@ -254,9 +255,9 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
       child: Material(
         color: isActive ? GhColors.accentSubtle(context) : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         child: InkWell(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
           hoverColor: GhColors.surfaceHover(context),
           onTap: () {
             // Resolve the navigator before closing the drawer. On a narrow
@@ -341,7 +342,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                       style: GhType.meta.copyWith(
                         color: GhColors.fg(context),
                         fontWeight: FontWeight.w600,
-                        fontSize: 13,
+                        fontSize: AppFont.md,
                       ),
                     ),
                     if ((displayHospital ?? displayEmail).isNotEmpty)
@@ -350,7 +351,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                       overflow: TextOverflow.ellipsis,
                       style: GhType.meta.copyWith(
                         color: GhColors.fgMuted(context),
-                        fontSize: 11,
+                        fontSize: AppFont.xs,
                       ),
                     ),
                   ],
@@ -375,7 +376,7 @@ class _PractitionerSidebarState extends State<PractitionerSidebar> {
                     overflow: TextOverflow.ellipsis,
                     style: GhType.meta.copyWith(
                       color: GhColors.fgMuted(context),
-                      fontSize: 11,
+                      fontSize: AppFont.xs,
                     ),
                   ),
                 ),

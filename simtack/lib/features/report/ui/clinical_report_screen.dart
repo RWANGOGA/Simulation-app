@@ -170,7 +170,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               t.clinicalReportTitle,
               style: TextStyle(
-                fontSize: 18,
+                fontSize: AppFont.xl,
                 fontWeight: FontWeight.bold,
                 color: AppPalette.textPrimary(context),
               ),
@@ -178,7 +178,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               widget.patientId,
               style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 color: AppPalette.textMuted(context),
                 fontWeight: FontWeight.w500,
               ),
@@ -193,7 +193,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 label: Text(
                   t.practitionerModeChip,
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFont.xs,
                       fontWeight: FontWeight.bold,
                       color: AppPalette.textPrimary(context)),
                 ),
@@ -241,7 +241,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                               _error ?? t.reportNotFoundError,
                               style: TextStyle(
                                   color: AppAccent.danger(context),
-                                  fontSize: 16),
+                                  fontSize: AppFont.lg),
                             ),
                             const SizedBox(height: 24),
                             ElevatedButton(
@@ -303,14 +303,14 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                   Text(
                     t.clinicalTriageReportTitle,
                     style: TextStyle(
-                        fontSize: 22,
+                        fontSize: AppFont.h2,
                         fontWeight: FontWeight.bold,
                         color: AppPalette.textPrimary(context)),
                   ),
                   Text(
                     t.officialDocumentSubtitle,
                     style: TextStyle(
-                        fontSize: 12, color: AppPalette.textMuted(context)),
+                        fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
                   ),
                 ],
               ),
@@ -331,13 +331,13 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 Text(
                   t.patientAnonymousIdLabel,
                   style: const TextStyle(
-                      fontSize: 12, color: Colors.white70, letterSpacing: 2),
+                      fontSize: AppFont.sm, color: Colors.white70, letterSpacing: 2),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   widget.patientId,
                   style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: AppFont.h1,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                     letterSpacing: 3,
@@ -381,14 +381,14 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                       Text(
                         t.riskAssessmentHighestLabel,
                         style: TextStyle(
-                            fontSize: 12,
+                            fontSize: AppFont.sm,
                             color: riskColor,
                             fontWeight: FontWeight.bold),
                       ),
                       Text(
                         '${_riskLevelDisplay(context, score)} (${(score * 100).toInt()}%)',
                         style: TextStyle(
-                            fontSize: 20,
+                            fontSize: AppFont.h3,
                             fontWeight: FontWeight.bold,
                             color: riskColor),
                       ),
@@ -398,7 +398,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                           child: Text(
                             t.drivenByLabel(worst.bodyRegion),
                             style: TextStyle(
-                                fontSize: 12,
+                                fontSize: AppFont.sm,
                                 color: riskColor.withOpacity(0.8)),
                           ),
                         ),
@@ -422,7 +422,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 ? t.clinicalDetailsWithCountTitle(visit.length)
                 : t.clinicalDetailsTitle,
             style: TextStyle(
-                fontSize: 18,
+                fontSize: AppFont.xl,
                 fontWeight: FontWeight.bold,
                 color: AppPalette.textPrimary(context)),
           ),
@@ -480,7 +480,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
               child: Text(
                 '${t.painPointLabel} #$index — ${report.bodyRegion}',
                 style: const TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFont.md,
                   fontWeight: FontWeight.bold,
                   color: Colors.white,
                   letterSpacing: 0.5,
@@ -524,7 +524,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                     Text(
                       t.triggersWorseLabel,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           fontWeight: FontWeight.w600,
                           color: AppAccent.danger(context)),
                     ),
@@ -541,7 +541,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                     Text(
                       t.relieversBetterLabel,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           fontWeight: FontWeight.w600,
                           color: AppAccent.success(context)),
                     ),
@@ -607,7 +607,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
         Text(
           text,
           style: TextStyle(
-            fontSize: 11,
+            fontSize: AppFont.xs,
             fontWeight: FontWeight.bold,
             color: AppAccent.info(context),
             letterSpacing: 1.5,
@@ -652,7 +652,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           Text(
             behavior.toUpperCase(),
             style: TextStyle(
-              fontSize: 13,
+              fontSize: AppFont.md,
               fontWeight: FontWeight.bold,
               color: badgeColor,
             ),
@@ -681,7 +681,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           Text(
             label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 fontWeight: FontWeight.w600,
                 color: AppAccent.danger(context)),
           ),
@@ -709,7 +709,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           Text(
             label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 fontWeight: FontWeight.w600,
                 color: AppAccent.success(context)),
           ),
@@ -737,7 +737,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           Text(
             label,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 fontWeight: FontWeight.w600,
                 color: AppPalette.textPrimary(context)),
           ),
@@ -853,7 +853,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
               Text(
                 t.patientProfileSectionTitle,
                 style: TextStyle(
-                    fontSize: 12,
+                    fontSize: AppFont.sm,
                     color: AppPalette.textMuted(context),
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.bold),
@@ -874,7 +874,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           if (chips.isEmpty)
             Text(t.noDemographicsOnFileMessage,
                 style: TextStyle(
-                    fontSize: 13, color: AppPalette.textDisabled(context)))
+                    fontSize: AppFont.md, color: AppPalette.textDisabled(context)))
           else
             Wrap(spacing: 12, runSpacing: 12, children: chips),
         ],
@@ -890,7 +890,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (_) =>
           _EditDemographicsSheet(anonymousCode: anonymousCode, current: p),
@@ -914,7 +914,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
           Text(
             t.visitTimelineTitle,
             style: TextStyle(
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 color: AppPalette.textMuted(context),
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.bold),
@@ -985,7 +985,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               t.visitNumberLabel(number),
               style: TextStyle(
-                fontSize: 13,
+                fontSize: AppFont.md,
                 fontWeight: FontWeight.bold,
                 color:
                     isSelected ? Colors.white : AppPalette.textPrimary(context),
@@ -994,7 +994,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               dateLabel,
               style: TextStyle(
-                  fontSize: 11,
+                  fontSize: AppFont.xs,
                   color: isSelected
                       ? Colors.white70
                       : AppPalette.textMuted(context)),
@@ -1014,7 +1014,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                   child: Text(
                     '${(score * 100).toInt()}%',
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFont.xs,
                         fontWeight: FontWeight.bold,
                         color: isSelected ? Colors.white : riskColor),
                   ),
@@ -1023,7 +1023,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 Text(
                   t.ptCountLabel(visit.length),
                   style: TextStyle(
-                      fontSize: 11,
+                      fontSize: AppFont.xs,
                       color: isSelected
                           ? Colors.white70
                           : AppPalette.textMuted(context)),
@@ -1211,7 +1211,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               t.triageDecisionTitle,
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFont.sm,
                   color: AppPalette.textMuted(context),
                   letterSpacing: 1.5,
                   fontWeight: FontWeight.bold),
@@ -1224,11 +1224,11 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 const SizedBox(width: 8),
                 Text(t.suggestedPriorityLabel,
                     style: TextStyle(
-                        fontSize: 14, color: AppPalette.textPrimary(context))),
+                        fontSize: AppFont.base, color: AppPalette.textPrimary(context))),
                 const Spacer(),
                 Text(suggested,
                     style: TextStyle(
-                        fontSize: 14,
+                        fontSize: AppFont.base,
                         fontWeight: FontWeight.bold,
                         color: priorityColor)),
               ],
@@ -1249,7 +1249,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                     child: Text(
                       '${t.redFlagLabel}: ${escalation.action}',
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           fontWeight: FontWeight.w600,
                           color: AppAccent.danger(context)),
                     ),
@@ -1340,7 +1340,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
               children: [
                 Text(t.statusColonLabel,
                     style: TextStyle(
-                        fontSize: 14, color: AppPalette.textPrimary(context))),
+                        fontSize: AppFont.base, color: AppPalette.textPrimary(context))),
                 const SizedBox(width: 8),
                 for (final value in const ['open', 'closed'])
                   Padding(
@@ -1359,7 +1359,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                           ? AppAccent.success(context)
                           : AppPalette.textPrimary(context),
                       labelStyle: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFont.sm,
                         color: _decisionStatus == value
                             ? (value == 'closed'
                                 ? AppAccent.success(context)
@@ -1375,7 +1375,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             Text(
               t.recommendedActionsLabel,
               style: TextStyle(
-                  fontSize: 14,
+                  fontSize: AppFont.base,
                   fontWeight: FontWeight.w600,
                   color: AppPalette.textPrimary(context)),
             ),
@@ -1385,7 +1385,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 activeColor: AppAccent.info(context),
-                title: Text(action, style: const TextStyle(fontSize: 14)),
+                title: Text(action, style: const TextStyle(fontSize: AppFont.base)),
                 onChanged: (checked) {
                   setState(() {
                     if (checked == true) {
@@ -1405,7 +1405,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                 filled: true,
                 fillColor: AppPalette.inputFill(context),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
                     borderSide: BorderSide.none),
               ),
             ),
@@ -1443,7 +1443,7 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: AppAccent.info(context).withOpacity(0.06),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
         border: Border.all(color: AppAccent.info(context).withOpacity(0.2)),
       ),
       child: Row(
@@ -1456,10 +1456,10 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
             children: [
               Text(label,
                   style: TextStyle(
-                      fontSize: 10, color: AppPalette.textMuted(context))),
+                      fontSize: AppFont.micro, color: AppPalette.textMuted(context))),
               Text(value,
                   style: TextStyle(
-                      fontSize: 14,
+                      fontSize: AppFont.base,
                       fontWeight: FontWeight.w700,
                       color: AppPalette.textPrimary(context))),
             ],
@@ -1482,10 +1482,10 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
               children: [
                 Text(label,
                     style: TextStyle(
-                        fontSize: 12, color: AppPalette.textMuted(context))),
+                        fontSize: AppFont.sm, color: AppPalette.textMuted(context))),
                 Text(value,
                     style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppFont.lg,
                         fontWeight: FontWeight.w600,
                         color: AppPalette.textPrimary(context))),
               ],
@@ -1517,14 +1517,14 @@ class _ClinicalReportScreenState extends State<ClinicalReportScreen> {
                     Text(
                       entry.key,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           fontWeight: FontWeight.w600,
                           color: AppPalette.textSecondary(context)),
                     ),
                     Text(
                       entry.value,
                       style: TextStyle(
-                          fontSize: 14, color: AppPalette.textPrimary(context)),
+                          fontSize: AppFont.base, color: AppPalette.textPrimary(context)),
                     ),
                   ],
                 ),
@@ -1688,7 +1688,7 @@ class _EditDemographicsSheetState extends State<_EditDemographicsSheet> {
         filled: true,
         fillColor: AppPalette.inputFill(context),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           borderSide: BorderSide.none,
         ),
         labelStyle: TextStyle(color: AppPalette.textMuted(context)),
@@ -1725,14 +1725,14 @@ class _EditDemographicsSheetState extends State<_EditDemographicsSheet> {
                   Text(
                     t.editPatientDemographicsTitle,
                     style: TextStyle(
-                        fontSize: 18,
+                        fontSize: AppFont.xl,
                         fontWeight: FontWeight.bold,
                         color: AppPalette.textPrimary(context)),
                   ),
                   const SizedBox(height: 4),
                   Text(widget.anonymousCode,
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           color: AppAccent.info(context),
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 16),
@@ -1745,7 +1745,7 @@ class _EditDemographicsSheetState extends State<_EditDemographicsSheet> {
                       ),
                       child: Text(_error!,
                           style: TextStyle(
-                              color: AppAccent.danger(context), fontSize: 13)),
+                              color: AppAccent.danger(context), fontSize: AppFont.md)),
                     ),
                     const SizedBox(height: 12),
                   ],

@@ -166,7 +166,7 @@ class _PainProfileFunctionalImpactScreenState
           style: TextStyle(
             color: AppPalette.textPrimary(context),
             fontWeight: FontWeight.bold,
-            fontSize: 15,
+            fontSize: AppFont.lead,
           ),
         ),
         centerTitle: true,
@@ -191,7 +191,7 @@ class _PainProfileFunctionalImpactScreenState
                   Text(
                     'Step Progress: ',
                     style: TextStyle(
-                      fontSize: 12,
+                      fontSize: AppFont.sm,
                       fontWeight: FontWeight.w600,
                       color: AppPalette.textMuted(context),
                     ),
@@ -208,7 +208,7 @@ class _PainProfileFunctionalImpactScreenState
                               color: isCompletedOrCurrent
                                   ? AppAccent.primary(context)
                                   : AppPalette.border(context),
-                              borderRadius: BorderRadius.circular(4),
+                              borderRadius: BorderRadius.circular(AppRadius.xs),
                             ),
                           ),
                         );
@@ -258,7 +258,7 @@ class _PainProfileFunctionalImpactScreenState
                               ? AppAccent.onPrimary
                               : AppPalette.textPrimary(context),
                           fontWeight: FontWeight.bold,
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                         ),
                       ),
                     ),
@@ -307,7 +307,7 @@ class _PainProfileFunctionalImpactScreenState
                                         : AppPalette.border(context),
                                     width: isSelected ? 2 : 1,
                                   ),
-                                  borderRadius: BorderRadius.circular(14),
+                                  borderRadius: BorderRadius.circular(AppRadius.card),
                                   boxShadow: isSelected
                                       ? [
                                           BoxShadow(
@@ -333,7 +333,7 @@ class _PainProfileFunctionalImpactScreenState
                                     Text(
                                       opt['title']!,
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppFont.sm,
                                         fontWeight: FontWeight.bold,
                                         color: isSelected
                                             ? AppAccent.primary(context)
@@ -345,7 +345,7 @@ class _PainProfileFunctionalImpactScreenState
                                     Text(
                                       opt['subtitle']!,
                                       style: TextStyle(
-                                        fontSize: 10,
+                                        fontSize: AppFont.micro,
                                         color: isSelected
                                             ? AppAccent.primary(context)
                                                 .withOpacity(0.8)
@@ -388,7 +388,7 @@ class _PainProfileFunctionalImpactScreenState
                                     Text(
                                       'MAKES IT WORSE (Triggers)',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppFont.sm,
                                         fontWeight: FontWeight.bold,
                                         color: AppAccent.danger(context),
                                       ),
@@ -436,7 +436,7 @@ class _PainProfileFunctionalImpactScreenState
                                             child: Text(
                                               trig['label']!,
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: AppFont.sm,
                                                 fontWeight: isSelected
                                                     ? FontWeight.bold
                                                     : FontWeight.w600,
@@ -474,7 +474,7 @@ class _PainProfileFunctionalImpactScreenState
                                     Text(
                                       'MAKES IT BETTER (Relievers)',
                                       style: TextStyle(
-                                        fontSize: 12,
+                                        fontSize: AppFont.sm,
                                         fontWeight: FontWeight.bold,
                                         color: AppAccent.primary(context),
                                       ),
@@ -521,7 +521,7 @@ class _PainProfileFunctionalImpactScreenState
                                             child: Text(
                                               rel['label']!,
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: AppFont.sm,
                                                 fontWeight: isSelected
                                                     ? FontWeight.bold
                                                     : FontWeight.w600,
@@ -581,7 +581,7 @@ class _PainProfileFunctionalImpactScreenState
                                     : AppPalette.border(context),
                                 width: isSelected ? 2 : 1,
                               ),
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppRadius.card),
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -609,7 +609,7 @@ class _PainProfileFunctionalImpactScreenState
                                 Text(
                                   item['label']!,
                                   style: TextStyle(
-                                    fontSize: 12,
+                                    fontSize: AppFont.sm,
                                     fontWeight: FontWeight.bold,
                                     color: isSelected
                                         ? AppAccent.danger(context)
@@ -657,7 +657,7 @@ class _PainProfileFunctionalImpactScreenState
                         Text(
                           'PROCEED TO REVIEW & SUBMIT',
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: AppFont.lead,
                             fontWeight: FontWeight.bold,
                             color: AppAccent.onPrimary,
                             letterSpacing: 0.5,
@@ -685,7 +685,7 @@ class _PainProfileFunctionalImpactScreenState
         Text(
           title,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppFont.md,
             fontWeight: FontWeight.bold,
             color: AppAccent.primary(context),
             letterSpacing: 0.5,
@@ -700,7 +700,7 @@ class _PainProfileFunctionalImpactScreenState
         Text(
           subtitle,
           style: TextStyle(
-            fontSize: 13,
+            fontSize: AppFont.md,
             color: AppPalette.textPrimary(context),
             fontWeight: FontWeight.w600,
           ),

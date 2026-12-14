@@ -58,7 +58,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
@@ -78,7 +78,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                       Text(
                         question,
                         style: TextStyle(
-                          fontSize: 15,
+                          fontSize: AppFont.lead,
                           fontWeight: FontWeight.w600,
                           color: AppPalette.textPrimary(context),
                         ),
@@ -92,7 +92,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                           final isSelected = selected.value == option;
                           return ChoiceChip(
                             label: Text(option,
-                                style: const TextStyle(fontSize: 13)),
+                                style: const TextStyle(fontSize: AppFont.md)),
                             selected: isSelected,
                             selectedColor: AppAccent.info(context),
                             backgroundColor: AppPalette.subtleFill(context),
@@ -174,7 +174,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
       ),
       builder: (sheetContext) {
         return Padding(
@@ -197,7 +197,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                         child: Text(
                           'Selected Pain Condition',
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppFont.lg,
                             fontWeight: FontWeight.bold,
                             color: AppPalette.textPrimary(context),
                           ),
@@ -209,7 +209,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                   Text(
                     'Reference for ${widget.region}:',
                     style: TextStyle(
-                        fontSize: 12, color: AppPalette.textMuted(context)),
+                        fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
                   ),
                   const SizedBox(height: 6),
                   Container(
@@ -217,7 +217,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: AppPalette.inputFill(context),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(AppRadius.tile),
                       border: Border.all(color: AppPalette.border(context)),
                     ),
                     child: Column(
@@ -227,7 +227,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                           condition.name,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            fontSize: 14,
+                            fontSize: AppFont.base,
                             color: AppPalette.textPrimary(context),
                           ),
                         ),
@@ -237,7 +237,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                             child: Text(
                               condition.rationale,
                               style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppFont.sm,
                                   color: AppPalette.textSecondary(context)),
                             ),
                           ),
@@ -248,7 +248,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                   Text(
                     'Customize description for your visit:',
                     style: TextStyle(
-                        fontSize: 13,
+                        fontSize: AppFont.md,
                         fontWeight: FontWeight.w600,
                         color: AppPalette.textSecondary(context)),
                   ),
@@ -294,7 +294,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                             ? 'Update Description'
                             : 'Select for Visit',
                         style: const TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 15),
+                            fontWeight: FontWeight.bold, fontSize: AppFont.lead),
                       ),
                     ),
                   ),
@@ -348,7 +348,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
               'Clinical Insight: ${widget.region}',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                fontSize: 14,
+                fontSize: AppFont.base,
                 color: AppPalette.textPrimary(context),
               ),
             ),
@@ -373,7 +373,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                               ? 'Retrieving clinical context...'
                               : 'Loading body part information...',
                           style: TextStyle(
-                              fontSize: 12,
+                              fontSize: AppFont.sm,
                               color: AppPalette.textMuted(context)),
                         ),
                       ],
@@ -386,7 +386,7 @@ class _AnatomyInsightCardState extends State<AnatomyInsightCard> {
                     child: Text(
                       'Clinical context unavailable',
                       style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           color: AppPalette.textDisabled(context)),
                     ),
                   );
@@ -476,13 +476,13 @@ class _SourceBadge extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppRadius.xs),
             border: Border.all(color: textColor.withOpacity(0.3)),
           ),
           child: Text(
             label,
             style: TextStyle(
-                fontSize: 10, fontWeight: FontWeight.bold, color: textColor),
+                fontSize: AppFont.micro, fontWeight: FontWeight.bold, color: textColor),
           ),
         ),
         if (insight.sources.isNotEmpty) ...[
@@ -492,7 +492,7 @@ class _SourceBadge extends StatelessWidget {
               'Sources: ${insight.sources.map((s) => s.region).take(2).join(", ")}'
               '${insight.sources.length > 2 ? "..." : ""}',
               style:
-                  TextStyle(fontSize: 11, color: AppPalette.textMuted(context)),
+                  TextStyle(fontSize: AppFont.xs, color: AppPalette.textMuted(context)),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -537,7 +537,7 @@ class _InsightBody extends StatelessWidget {
             child: Text(
               insight.summary,
               style: TextStyle(
-                  fontSize: 13,
+                  fontSize: AppFont.md,
                   color: AppPalette.textPrimary(context),
                   height: 1.45),
             ),
@@ -553,7 +553,7 @@ class _InsightBody extends StatelessWidget {
                 .map((s) => Chip(
                       label: Text(s,
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFont.xs,
                               color: AppPalette.textPrimary(context),
                               fontWeight: FontWeight.w500)),
                       backgroundColor: Colors.white,
@@ -612,7 +612,7 @@ class _InsightBody extends StatelessWidget {
                               Text(
                                 c.name,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppFont.sm,
                                   fontWeight: FontWeight.w700,
                                   color: isSelected
                                       ? AppAccent.info(context)
@@ -625,7 +625,7 @@ class _InsightBody extends StatelessWidget {
                                   child: Text(
                                     c.rationale,
                                     style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: AppFont.xs,
                                         color:
                                             AppPalette.textSecondary(context),
                                         height: 1.3),
@@ -658,7 +658,7 @@ class _InsightBody extends StatelessWidget {
             child: Text(
               insight.redFlags.join(' • '),
               style: TextStyle(
-                  fontSize: 12,
+                  fontSize: AppFont.sm,
                   color: AppAccent.danger(context),
                   fontWeight: FontWeight.w500,
                   height: 1.4),
@@ -711,7 +711,7 @@ class _InsightBody extends StatelessWidget {
                               Text(
                                 q,
                                 style: TextStyle(
-                                  fontSize: 12,
+                                  fontSize: AppFont.sm,
                                   color: answer != null
                                       ? AppPalette.textPrimary(context)
                                       : AppPalette.textSecondary(context),
@@ -726,7 +726,7 @@ class _InsightBody extends StatelessWidget {
                                   child: Text(
                                     'Recorded answer: $answer',
                                     style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: AppFont.xs,
                                         color: AppAccent.info(context),
                                         fontWeight: FontWeight.w600),
                                   ),
@@ -758,7 +758,7 @@ class _InsightBody extends StatelessWidget {
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
               color: AppAccent.warningTint(context),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
               border: Border.all(color: AppAccent.warning(context)),
             ),
             child: Row(
@@ -773,7 +773,7 @@ class _InsightBody extends StatelessWidget {
                   child: Text(
                     insight.lateralityNote!,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFont.xs,
                         color: AppAccent.warning(context),
                         fontWeight: FontWeight.w600,
                         height: 1.35),
@@ -787,7 +787,7 @@ class _InsightBody extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppPalette.subtleFill(context),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(AppRadius.chip),
               border: Border.all(color: AppPalette.border(context)),
             ),
             child: Row(
@@ -802,7 +802,7 @@ class _InsightBody extends StatelessWidget {
                   child: Text(
                     insight.disclaimer,
                     style: TextStyle(
-                        fontSize: 11,
+                        fontSize: AppFont.xs,
                         color: AppPalette.textSecondary(context),
                         fontStyle: FontStyle.italic,
                         height: 1.35),
@@ -823,7 +823,7 @@ class _InsightBody extends StatelessWidget {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(6),
+                  borderRadius: BorderRadius.circular(AppRadius.chip),
                   border: Border.all(color: AppPalette.border(context)),
                 ),
                 child: Column(
@@ -832,7 +832,7 @@ class _InsightBody extends StatelessWidget {
                     Text(
                       c.text,
                       style: TextStyle(
-                          fontSize: 11,
+                          fontSize: AppFont.xs,
                           color: AppPalette.textSecondary(context),
                           height: 1.4),
                     ),
@@ -840,7 +840,7 @@ class _InsightBody extends StatelessWidget {
                     Text(
                       '— Reference: ${c.region} (${c.system})',
                       style: TextStyle(
-                          fontSize: 10,
+                          fontSize: AppFont.micro,
                           color: AppPalette.textMuted(context),
                           fontStyle: FontStyle.italic,
                           fontWeight: FontWeight.w500),
@@ -866,9 +866,9 @@ class _OrganSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final body = TextStyle(
-        fontSize: 13, color: AppPalette.textPrimary(context), height: 1.45);
+        fontSize: AppFont.md, color: AppPalette.textPrimary(context), height: 1.45);
     final muted = TextStyle(
-        fontSize: 12, color: AppPalette.textSecondary(context), height: 1.4);
+        fontSize: AppFont.sm, color: AppPalette.textSecondary(context), height: 1.4);
     final system = organ.system.replaceAll('_', ' ');
     return Column(
       key: const ValueKey('organ-section'),
@@ -877,7 +877,7 @@ class _OrganSection extends StatelessWidget {
         Text(
           OrganInfo.humanize(organ.part),
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppFont.lead,
             fontWeight: FontWeight.w700,
             color: AppPalette.textPrimary(context),
           ),
@@ -914,7 +914,7 @@ class _OrganSection extends StatelessWidget {
                 .map((s) => Chip(
                       label: Text(s,
                           style: TextStyle(
-                              fontSize: 11,
+                              fontSize: AppFont.xs,
                               color: AppPalette.textPrimary(context),
                               fontWeight: FontWeight.w500)),
                       backgroundColor: Colors.white,
@@ -937,7 +937,7 @@ class _OrganSection extends StatelessWidget {
                     Text(
                       OrganInfo.humanize(d.name),
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: AppFont.sm,
                         fontWeight: FontWeight.w700,
                         color: AppPalette.textPrimary(context),
                       ),
@@ -967,7 +967,7 @@ class _SectionLabel extends StatelessWidget {
     return Text(
       text,
       style: TextStyle(
-          fontSize: 11,
+          fontSize: AppFont.xs,
           fontWeight: FontWeight.bold,
           color: color ?? AppAccent.info(context),
           letterSpacing: 0.5),
@@ -992,7 +992,7 @@ class _ShimmerLines extends StatelessWidget {
             width: i == lines - 1 ? 180 : double.infinity,
             decoration: BoxDecoration(
               color: AppAccent.info(context).withOpacity(0.10),
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppRadius.xs),
             ),
           ),
         ),

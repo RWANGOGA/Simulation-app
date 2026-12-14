@@ -117,7 +117,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
           style: TextStyle(
             color: AppPalette.textPrimary(context),
             fontWeight: FontWeight.bold,
-            fontSize: 18,
+            fontSize: AppFont.xl,
           ),
         ),
         centerTitle: true,
@@ -159,7 +159,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                             : (isDone
                                 ? AppAccent.primary(context).withOpacity(0.4)
                                 : AppPalette.border(context)),
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(AppRadius.xs),
                       ),
                     ),
                   );
@@ -205,7 +205,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                 Text(
                                   t.painLocationLabel,
                                   style: TextStyle(
-                                      fontSize: 12,
+                                      fontSize: AppFont.sm,
                                       color: AppPalette.textMuted(context),
                                       fontWeight: FontWeight.w500),
                                 ),
@@ -231,7 +231,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                       width: double.infinity,
                       decoration: BoxDecoration(
                         color: AppPalette.surface(context),
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadius.sheet),
                         border: Border.all(color: AppPalette.border(context)),
                         boxShadow: [
                           BoxShadow(
@@ -242,7 +242,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                         ],
                       ),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(AppRadius.sheet),
                         child: LayoutBuilder(
                           builder: (context, constraints) {
                             return Stack(
@@ -386,7 +386,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                               Text(
                                                 t.directionLabel,
                                                 style: TextStyle(
-                                                  fontSize: 11,
+                                                  fontSize: AppFont.xs,
                                                   fontWeight: FontWeight.bold,
                                                   color: AppAccent.primary(
                                                       context),
@@ -404,7 +404,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                                     AppAccent.primary(context),
                                                 size: 18),
                                             style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: AppFont.sm,
                                                 color: AppPalette.textPrimary(
                                                     context),
                                                 fontWeight: FontWeight.bold),
@@ -464,7 +464,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                               Text(
                                                 t.depthLabel,
                                                 style: TextStyle(
-                                                  fontSize: 11,
+                                                  fontSize: AppFont.xs,
                                                   fontWeight: FontWeight.bold,
                                                   color: AppAccent.primary(
                                                       context),
@@ -482,7 +482,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                                     AppAccent.primary(context),
                                                 size: 18),
                                             style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: AppFont.sm,
                                                 color: AppPalette.textPrimary(
                                                     context),
                                                 fontWeight: FontWeight.bold),
@@ -515,7 +515,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                     Text(
                       t.painTypeLabel,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppFont.lg,
                         fontWeight: FontWeight.bold,
                         color: AppPalette.textPrimary(context),
                       ),
@@ -541,7 +541,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                     fontWeight: isSelected
                                         ? FontWeight.bold
                                         : FontWeight.w600,
-                                    fontSize: 13,
+                                    fontSize: AppFont.md,
                                   ),
                                 ),
                               ),
@@ -560,7 +560,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                     : AppPalette.border(context),
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(AppRadius.tile),
                               ),
                               padding: const EdgeInsets.symmetric(vertical: 10),
                             ),
@@ -579,7 +579,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                         Text(
                           t.painIntensityLabel,
                           style: TextStyle(
-                            fontSize: 16,
+                            fontSize: AppFont.lg,
                             fontWeight: FontWeight.bold,
                             color: AppPalette.textPrimary(context),
                           ),
@@ -600,7 +600,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                             style: const TextStyle(
                               color: AppAccent.onPrimary,
                               fontWeight: FontWeight.bold,
-                              fontSize: 15,
+                              fontSize: AppFont.lead,
                             ),
                           ),
                         ),
@@ -644,7 +644,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                     Text(
                       'Symptom Description / Notes',
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: AppFont.lg,
                         fontWeight: FontWeight.bold,
                         color: AppPalette.textPrimary(context),
                       ),
@@ -656,7 +656,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                         hintText:
                             'e.g. Sharp pain when bending, selected from clinical insights...',
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(AppRadius.card),
                           borderSide:
                               BorderSide(color: AppPalette.border(context)),
                         ),
@@ -724,7 +724,7 @@ class _PainDetailsScreenState extends State<PainDetailsScreen>
                                     ? t.nextMeasureVitalsButton
                                     : t.nextLocationButton,
                                 style: const TextStyle(
-                                  fontSize: 16,
+                                  fontSize: AppFont.lg,
                                   fontWeight: FontWeight.bold,
                                   color: AppAccent.onPrimary,
                                 ),

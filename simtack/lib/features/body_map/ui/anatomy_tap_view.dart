@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 import '../../../core/theme/app_accent.dart';
 import '../../../core/theme/app_palette.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// Pure-Dart replacement for the old single-mesh GLB model-viewer.
 ///
@@ -311,7 +312,7 @@ class _AnatomyTapViewState extends State<AnatomyTapView> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: AppPalette.textPrimary(context).withOpacity(0.92),
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(AppRadius.tile),
             ),
             child: Text(
               label.text,
@@ -320,7 +321,7 @@ class _AnatomyTapViewState extends State<AnatomyTapView> {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 12,
+                fontSize: AppFont.sm,
                 fontWeight: FontWeight.w600,
               ),
             ),

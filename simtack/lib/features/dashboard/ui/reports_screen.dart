@@ -18,6 +18,7 @@ import 'practitioner_scaffold.dart';
 
 import '../../../core/theme/app_page_route.dart';
 import 'practitioner_dashboard_screen.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// Slice colours, in Primer's published scale. A chart is the one place the
 /// console needs more than the six semantic hues, so these stay a fixed ramp
@@ -497,13 +498,13 @@ Future<Uint8List> _buildReportPdf(
         padding: const pw.EdgeInsets.all(12),
         decoration: pw.BoxDecoration(
             border: pw.Border.all(color: PdfColors.grey300),
-            borderRadius: pw.BorderRadius.circular(6)),
+            borderRadius: pw.BorderRadius.circular(AppRadius.chip)),
         child: pw.Column(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text(value,
                 style: pw.TextStyle(
-                    fontSize: 18,
+                    fontSize: AppFont.xl,
                     fontWeight: pw.FontWeight.bold,
                     color: navyColor)),
             pw.SizedBox(height: 2),
@@ -520,7 +521,7 @@ Future<Uint8List> _buildReportPdf(
       crossAxisAlignment: pw.CrossAxisAlignment.start,
       children: [
         pw.Text(title,
-            style: pw.TextStyle(fontSize: 13, fontWeight: pw.FontWeight.bold)),
+            style: pw.TextStyle(fontSize: AppFont.md, fontWeight: pw.FontWeight.bold)),
         pw.SizedBox(height: 6),
         pw.Table(
           border: pw.TableBorder.all(color: PdfColors.grey300, width: 0.5),
@@ -536,12 +537,12 @@ Future<Uint8List> _buildReportPdf(
                     padding: const pw.EdgeInsets.all(6),
                     child: pw.Text('Category',
                         style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                            fontWeight: pw.FontWeight.bold, fontSize: AppFont.micro))),
                 pw.Padding(
                     padding: const pw.EdgeInsets.all(6),
                     child: pw.Text('Count',
                         style: pw.TextStyle(
-                            fontWeight: pw.FontWeight.bold, fontSize: 10))),
+                            fontWeight: pw.FontWeight.bold, fontSize: AppFont.micro))),
               ],
             ),
             for (final row in rows)
@@ -550,11 +551,11 @@ Future<Uint8List> _buildReportPdf(
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text('${row[labelKey] ?? 'Unknown'}',
-                          style: const pw.TextStyle(fontSize: 10))),
+                          style: const pw.TextStyle(fontSize: AppFont.micro))),
                   pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text('${row['count']}',
-                          style: const pw.TextStyle(fontSize: 10))),
+                          style: const pw.TextStyle(fontSize: AppFont.micro))),
                 ],
               ),
           ],
@@ -569,13 +570,13 @@ Future<Uint8List> _buildReportPdf(
       build: (context) => [
         pw.Text('Simtack Triage Report',
             style: pw.TextStyle(
-                fontSize: 22,
+                fontSize: AppFont.h2,
                 fontWeight: pw.FontWeight.bold,
                 color: navyColor)),
         pw.SizedBox(height: 4),
         pw.Text(
             'Period: $periodLabel  •  Generated: ${DateTime.now().toString().split('.').first}',
-            style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700)),
+            style: const pw.TextStyle(fontSize: AppFont.micro, color: PdfColors.grey700)),
         pw.SizedBox(height: 20),
         pw.Wrap(
           spacing: 12,

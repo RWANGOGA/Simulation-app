@@ -26,6 +26,7 @@ import 'features/passport/ui/passport_unlock_screen.dart';
 import 'features/report/ui/clinical_report_screen.dart';
 import 'features/settings/ui/accessibility_settings_screen.dart';
 import 'l10n/app_localizations.dart';
+import 'core/theme/app_tokens.dart';
 
 void main() async {
   // 1. We MUST initialize Flutter bindings before calling async functions in main()
@@ -128,7 +129,7 @@ class ClinicalAssetsUnavailableApp extends StatelessWidget {
                   const Text(
                     'Clinical data failed to load',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    style: TextStyle(fontSize: AppFont.h3, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   const Text(
@@ -144,7 +145,7 @@ class ClinicalAssetsUnavailableApp extends StatelessWidget {
                     reason,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                        fontSize: 12, color: AppPalette.textMuted(context)),
+                        fontSize: AppFont.sm, color: AppPalette.textMuted(context)),
                   ),
                 ],
               ),

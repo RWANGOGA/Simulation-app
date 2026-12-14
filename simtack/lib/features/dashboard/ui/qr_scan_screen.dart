@@ -7,6 +7,7 @@ import '../../../core/offline/passport_phrase_input.dart';
 import '../../../core/offline/passport_record.dart';
 import '../../../core/offline/qr_passport.dart';
 import '../../../core/theme/github_palette.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// Full-screen camera scanner for the patient's QR clinical passport
 /// (blueprint section 2 — "Point camera to scan the patient's QR code").
@@ -331,7 +332,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
               width: 240,
               height: 240,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(6),
+                borderRadius: BorderRadius.circular(AppRadius.chip),
                 border: Border.all(
                   color: GhColors.accent(context),
                   width: 2,
@@ -346,7 +347,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
             child: Text(
               'Point the camera at the patient\'s QR passport',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white70, fontSize: 14),
+              style: TextStyle(color: Colors.white70, fontSize: AppFont.base),
             ),
           ),
         ],

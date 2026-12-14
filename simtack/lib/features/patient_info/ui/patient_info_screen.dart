@@ -136,7 +136,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                 Text(
                   t.patientProfileTitle,
                   style: TextStyle(
-                    fontSize: 28,
+                    fontSize: AppFont.display,
                     fontWeight: FontWeight.bold,
                     color: AppPalette.textPrimary(context),
                   ),
@@ -145,7 +145,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                 Text(
                   t.patientProfileSubtitle,
                   style: TextStyle(
-                      fontSize: 15, color: AppPalette.textMuted(context)),
+                      fontSize: AppFont.lead, color: AppPalette.textMuted(context)),
                 ),
                 const SizedBox(height: 24),
                 Expanded(
@@ -186,7 +186,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                       Text(
                         t.contactIdentityOptionalTitle,
                         style: TextStyle(
-                          fontSize: 12,
+                          fontSize: AppFont.sm,
                           letterSpacing: 1.5,
                           fontWeight: FontWeight.bold,
                           color: AppPalette.textMuted(context),
@@ -196,7 +196,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                       Text(
                         t.contactIdentityHint,
                         style: TextStyle(
-                            fontSize: 13, color: AppPalette.textMuted(context)),
+                            fontSize: AppFont.md, color: AppPalette.textMuted(context)),
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
@@ -294,7 +294,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                           child: Text(
                             _submitError!,
                             style: TextStyle(
-                                color: AppAccent.danger(context), fontSize: 14),
+                                color: AppAccent.danger(context), fontSize: AppFont.base),
                           ),
                         ),
                       ],
@@ -326,7 +326,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
                         : Text(
                             t.continueButton,
                             style: const TextStyle(
-                              fontSize: 18,
+                              fontSize: AppFont.xl,
                               fontWeight: FontWeight.w600,
                               color: Colors.white,
                             ),
@@ -375,7 +375,7 @@ class _PatientInfoScreenState extends State<PatientInfoScreen> {
           label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 15,
+            fontSize: AppFont.lead,
             fontWeight: FontWeight.w600,
             color: isSelected ? Colors.white : AppPalette.textPrimary(context),
           ),

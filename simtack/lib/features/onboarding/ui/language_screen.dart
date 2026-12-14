@@ -155,7 +155,7 @@ class _LanguageScreenState extends State<LanguageScreen>
                           Text(
                             t.chooseLanguageSubtitle,
                             style: TextStyle(
-                                fontSize: 14,
+                                fontSize: AppFont.base,
                                 color: Colors.white.withOpacity(0.85)),
                           ),
                         ],
@@ -205,7 +205,7 @@ class _LanguageScreenState extends State<LanguageScreen>
                     child: Text(
                       t.continueButton,
                       style: const TextStyle(
-                          fontSize: 18,
+                          fontSize: AppFont.xl,
                           fontWeight: FontWeight.w600,
                           color: AppAccent.onPrimary),
                     ),
@@ -251,7 +251,7 @@ class _LanguageScreenState extends State<LanguageScreen>
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 16,
+                  fontSize: AppFont.lg,
                   fontWeight: FontWeight.w600,
                   color: isSelected
                       ? AppAccent.onPrimary
@@ -273,7 +273,7 @@ class _LanguageScreenState extends State<LanguageScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(AppRadius.tile),
           onTap: () => setState(() {
             _consented = !_consented;
             if (_consented) _showConsentError = false;
@@ -298,7 +298,7 @@ class _LanguageScreenState extends State<LanguageScreen>
                     child: Text(
                       t.consentText,
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: AppFont.md,
                           color: AppPalette.textSecondary(context)),
                     ),
                   ),
@@ -312,7 +312,7 @@ class _LanguageScreenState extends State<LanguageScreen>
             padding: const EdgeInsets.only(left: 12),
             child: Text(
               t.consentRequiredError,
-              style: TextStyle(fontSize: 12, color: AppAccent.danger(context)),
+              style: TextStyle(fontSize: AppFont.sm, color: AppAccent.danger(context)),
             ),
           ),
       ],

@@ -8,6 +8,7 @@ import 'anatomy_3d_tap_view.dart';
 import 'anatomy_tap_view.dart';
 import 'anatomy_view_mode.dart';
 import 'web_interop.dart';
+import '../../../core/theme/app_tokens.dart';
 
 /// The one place the app decides how to draw a body.
 ///
@@ -257,12 +258,12 @@ class _Segment extends StatelessWidget {
       selected: selected,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: selected ? accent.withOpacity(0.14) : Colors.transparent,
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(AppRadius.chip),
             border: Border.all(
               color: selected ? accent : AppPalette.border(context),
             ),
@@ -270,7 +271,7 @@ class _Segment extends StatelessWidget {
           child: Text(
             label,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: AppFont.sm,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               color: selected ? accent : AppPalette.textSecondary(context),
             ),

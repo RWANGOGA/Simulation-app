@@ -8,6 +8,7 @@ import '../../../../core/theme/app_page.dart';
 import '../../../../core/network/auth_service.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../dashboard/ui/practitioner_scaffold.dart';
+import '../../../core/theme/app_tokens.dart';
 
 class PractitionerProfileScreen extends StatefulWidget {
   const PractitionerProfileScreen({super.key});
@@ -136,7 +137,7 @@ class _PractitionerProfileScreenState extends State<PractitionerProfileScreen> {
   InputDecoration _inputDecoration(BuildContext context) {
     OutlineInputBorder border(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.chip),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -234,7 +235,7 @@ class _PractitionerProfileScreenState extends State<PractitionerProfileScreen> {
       label: 'Date of Birth',
       field: InkWell(
         onTap: _isEditing ? _pickDate : null,
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(AppRadius.chip),
         child: InputDecorator(
           decoration: _inputDecoration(context),
           child: Row(

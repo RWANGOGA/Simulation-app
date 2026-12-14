@@ -148,13 +148,13 @@ void main() {
       fonts += RegExp(r'fontSize:\s*[0-9]').allMatches(source).length;
     }
 
-    expect(radii, lessThanOrEqualTo(45),
-        reason: '$radii hardcoded radii: the count is 45 now (54, then 131 before, '
-            'earlier). Add AppRadius members deliberately instead '
-            'of adding a number, then lower this ceiling.');
-    expect(fonts, lessThanOrEqualTo(214),
-        reason: '$fonts hardcoded font sizes: the count was 224. Sizes belong '
-            'in the TextTheme ramp (224 earlier, 214 now); if one is missing, add it '
-            'and lower this ceiling.');
+    expect(radii, 0,
+        reason: '$radii hardcoded radii: every radius is an AppRadius member now '
+            '(45 numeric ones were named without changing a pixel). Add a member '
+            'deliberately instead of writing a number.');
+    expect(fonts, lessThanOrEqualTo(8),
+        reason: '$fonts hardcoded font sizes: the count is 8 (224, then 214, before '
+            'sizes were named in AppFont). Use AppFont or the TextTheme ramp, and '
+            'lower this ceiling.');
   });
 }
