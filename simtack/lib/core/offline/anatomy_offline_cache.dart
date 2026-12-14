@@ -24,7 +24,7 @@ class AnatomyOfflineCache {
 
   static final AnatomyOfflineCache instance = AnatomyOfflineCache._();
 
-  static const String _fullWarmKey = 'anatomy3d.layers_cached.v2';
+  static const String _fullWarmKey = 'anatomy3d.layers_cached.v3';
   static const String _liteWarmKey = 'anatomy3d.lite_cached.v1';
 
   static const List<String> _viewerFiles = [
@@ -36,6 +36,17 @@ class AnatomyOfflineCache {
     'anatomy3d/vendor/three/addons/controls/OrbitControls.js',
     'anatomy3d/vendor/three/addons/utils/BufferGeometryUtils.js',
     'anatomy3d/vendor/three/addons/libs/meshopt_decoder.module.js',
+  ];
+
+  /// Everything else the web app fetches from its own origin at run time and
+  /// Flutter's worker would otherwise only cache after the screen using it had
+  /// been opened once online: the <model-viewer> script and body models, and the
+  /// QR decoder. (CanvasKit and the fonts ship with the build, see the README.)
+  static const List<String> appFiles = [
+    'vendor/model-viewer.min.js',
+    'vendor/zxing-library-0.19.1.min.js',
+    'models/human_body_male.glb',
+    'models/human_body_female.glb',
   ];
 
   static const List<String> _liteAtlases = [
@@ -69,7 +80,7 @@ class AnatomyOfflineCache {
   /// Small first-paint set. Safe to run on every online start.
   Future<void> warmLite() async {
     if (!kIsWeb) return;
-    await _fetchAll([..._viewerFiles, ..._liteAtlases]);
+    await _fetchAll([...appFiles, ..._viewerFiles, ..._liteAtlases]);
   }
 
   /// Every layer pack (muscles, arteries, veins, deeper structures) for both

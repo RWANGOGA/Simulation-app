@@ -114,7 +114,21 @@ class QrScanResult {
 }
 
 class _QrScanScreenState extends State<QrScanScreen> {
+  /// The browser decoder (@zxing/library 0.19.1), served with the app. By default
+  /// mobile_scanner downloads it from unpkg.com, which fails with no connection
+  /// and leaves the scanner blank on exactly the ward this feature is for.
+  static const String webDecoderUrl = 'vendor/zxing-library-0.19.1.min.js';
+
   final MobileScannerController _controller = MobileScannerController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Must run before the scanner starts; the first call wins.
+    if (kIsWeb) {
+      MobileScannerPlatform.instance.setBarcodeLibraryScriptUrl(webDecoderUrl);
+    }
+  }
 
   // The camera fires a detection callback for every frame; without this
   // guard we would pop the route several times over.

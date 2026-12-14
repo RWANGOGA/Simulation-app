@@ -27,6 +27,7 @@ bytes that make it true.
 - [End-to-end flows](#end-to-end-flows)
 - [Clinical engine](#clinical-engine)
 - [Anatomy assistant](#anatomy-assistant)
+- [Offline readiness](#offline-readiness)
 - [Offline-first layer](#offline-first-layer)
 - [QR passport](#qr-passport)
 - [Backend internals](#backend-internals)
@@ -318,6 +319,29 @@ bundled KB. It keeps the same eligibility, grounding and ranking separation, so 
 offline answer is drawn from the same evidence as an online one.
 
 ---
+
+## Offline readiness
+
+What the app does with no connection, and how each claim is checked. "Prepared"
+means the browser has opened the app once online; a first visit with no network
+cannot work on web because there is nothing cached yet.
+
+| Area | With no connection | Checked by |
+|---|---|---|
+| Patient intake, body map (2D and 3D), scoring, review, report, history | Works. Everything is read and written through `OfflineRepository` on the device. | Flutter tests; `scripts/check_3d_offline.py` for the 3D body |
+| Sign-in | Cached verifier, 7 days after the last online confirmation. Web sign-in ends when the tab closes, so a closed tab needs the password again (offline too). | `auth_test.dart`, `session_token_storage_test.dart` |
+| QR passport: create, scan, unlock | Works; the sealed card is decrypted on the device. The browser scanner decoder is served with the app (`web/vendor/zxing-library-0.19.1.min.js`) instead of unpkg.com. | `qr_*` tests; decoder served locally *(camera path unverified here)* |
+| Anatomy answers | Bundled knowledge base; the model-written wording is optional and falls back to retrieved evidence. | `anatomy_engine` tests |
+| App shell (web) | CanvasKit is bundled (`--no-web-resources-cdn`) and `index.html` loads nothing from a CDN. | `anatomy_offline_cache_test.dart` |
+| Practitioner and admin dashboards | Read from this device or a labelled cached snapshot. Admin actions (approve, deactivate, change role) and anything that must be confirmed by the server need a connection and say so. | `practitioner_analytics`, `admin_repository` tests |
+| Upload to the server | Queued in the outbox and sent when the server is reachable. | `sync_service` tests |
+
+Not offline, by design: the first visit on a new browser, approving or
+deactivating accounts, pointer-style QR links (the caption says "needs internet"),
+and any server-side report that was never opened while online. Browsers can also
+discard site data (clearing history, or Safari after about a week without a
+visit), which empties the prepared state; the app re-prepares itself on the next
+online start.
 
 ## Offline-first layer
 
@@ -878,9 +902,8 @@ These are deliberate boundaries, not hidden behaviour:
 9. **The unlock phrase is a capability, not a strong secret.** Six characters from
    a 19-symbol alphabet is about 26 bits. The retry delay on the unlock page only
    slows someone at the screen; a copied QR can still be guessed offline.
-10. **Web camera scanning needs HTTPS and a hosted decoder.** The scanner says so
-    on a plain-http page; serving the decoder with the app is still to do (see
-    [Changelog](#changelog)).
+10. **Web camera scanning needs HTTPS.** The scanner says so on a plain-http page.
+    The decoder is now served with the app, so it no longer needs a connection.
 11. **The interactive 3D body viewer is web-only.** It renders in an iframe from
    `simtack/web/anatomy3d/` (the tracked `assets/anatomy3d/` tree is its source
    copy). On mobile the app uses the bundled 2D atlas instead. On web the lite
@@ -898,6 +921,18 @@ authoring environment and are confirmed only by the CI run on `main`.
 
 ### December 2026
 
+- **Offline audit of the whole app** — read every network call from the screens
+  and the web shell. Clinical screens already run through the on-device
+  repository. Two web dependencies did not: **CanvasKit** (the renderer) was
+  loaded from gstatic.com, which Flutter's service worker does not cache, so a
+  reload with no signal gave a blank page; and the **QR scanner decoder** came
+  from unpkg.com. The build now uses `--no-web-resources-cdn`, the decoder
+  (`@zxing/library` 0.19.1, Apache-2.0) ships in `web/vendor/`, and the offline
+  cache also fetches it, `model-viewer` and the body models up front instead of
+  after each screen was first opened (flag `anatomy3d.layers_cached.v3`). New
+  tests fail if `index.html` loads from a CDN or the build flag is removed. New
+  README section "Offline readiness". *Dart and workflow changes unverified:
+  the build has not been run here.*
 - **3D viewer polish, tokens and offline check** — "All" now shows after about
   4 s instead of 11 to 19 s (requested coarse packs go first, detail waits and
   loads one pack at a time, the layer manifest downloads alongside the skin, and
@@ -959,7 +994,7 @@ authoring environment and are confirmed only by the CI run on `main`.
 ### Still to do
 
 Luganda/Swahili overflow and screen reader labels, backend rate limiting and admin-action tests, offline sync
-conflict tests, an idle timeout for the web session, and hosting the web scanner decoder over HTTPS.
+conflict tests, an idle timeout for the web session, and a built-web offline check in CI (so far only the 3D viewer is simulated).
 
 ---
 

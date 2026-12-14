@@ -144,4 +144,25 @@ void main() {
       }
     }
   });
+
+  test('every file the web app needs offline is shipped and pre-fetched', () {
+    // These are fetched by the browser at run time, so a typo here would only
+    // show up as a blank scanner or body on a ward with no signal.
+    for (final path in AnatomyOfflineCache.appFiles) {
+      expect(File('web/$path').existsSync(), isTrue, reason: '$path is not in web/');
+    }
+    expect(AnatomyOfflineCache.appFiles, contains('vendor/zxing-library-0.19.1.min.js'));
+  });
+
+  test('the web shell and build do not depend on a CDN', () {
+    final html = File('web/index.html').readAsStringSync();
+    final external = RegExp(r'''<(?:script|link)[^>]+(?:src|href)=["']https?://''')
+        .allMatches(html);
+    expect(external, isEmpty, reason: 'index.html loads something from a CDN');
+
+    // CanvasKit comes from gstatic.com unless the build bundles it, and Flutter's
+    // service worker does not cache that origin.
+    final workflow = File('../.github/workflows/build.yml').readAsStringSync();
+    expect(workflow, contains('flutter build web --release --no-web-resources-cdn'));
+  });
 }

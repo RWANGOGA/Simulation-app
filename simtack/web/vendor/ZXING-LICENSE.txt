@@ -1,0 +1,5 @@
+zxing-library-0.19.1.min.js is @zxing/library 0.19.1 (UMD build, unmodified), by the
+ZXing TypeScript port contributors, Apache License 2.0:
+https://github.com/zxing-js/library
+It is served with the app so QR scanning in the browser needs no CDN and works
+offline. mobile_scanner's default is https://unpkg.com/@zxing/library@0.19.1.
